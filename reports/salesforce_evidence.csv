@@ -1,0 +1,17 @@
+metric,value,out_of,evidence,source,note,checked_on,commit
+Records with an enterprise ID,195,195,LIVE-PRACTICE-ORG,reports/stage_02_salesforce.md,None empty or repeated. 151 public records and 44 samples that came with the org,2026-12-25,d4d54b9
+System references added and read back,177,177,LIVE-PRACTICE-ORG,reports/stage_02_salesforce.md,"16 EIA operators, 135 EIA generators, 26 EPA units",2026-12-25,d4d54b9
+System references added by a second run,0,177,LIVE-PRACTICE-ORG,reports/stage_02_salesforce.md,,2026-12-25,d4d54b9
+Assets changed by a repeated load,0,135,LIVE-PRACTICE-ORG,reports/stage_02_checks.csv,One value was corrected first. The correction stayed,2026-12-25,2c458b2
+Bad records refused,12,12,LIVE-PRACTICE-ORG,reports/stage_02_checks.csv,"Tried on purpose, nothing kept",2026-12-25,2c458b2
+"Correct records accepted, then undone",5,5,LIVE-PRACTICE-ORG,reports/stage_02_checks.csv,"Tried on purpose, nothing kept",2026-12-25,2c458b2
+Asset changes and deletions refused to the script,2,2,LIVE-PRACTICE-ORG,reports/stage_02_checks.csv,As the limited integration user,2026-12-26,2c458b2
+Active Salesforce Flows,2,,LIVE-PRACTICE-ORG,salesforce/flows,Set Readiness and Route Readiness Task,2026-12-25,30eda35
+Late part cases passed in the org,10,11,LIVE-PRACTICE-ORG,docs/late_part_workflow.md,SIMULATED orders. Case 7 was not tried in the org,2026-12-26,2c458b2
+Broken connection cases passed,1,1,MOCK-TESTED,tests/test_requirements_sync.py,"Case 7, with a stand-in for Salesforce",2026-12-26,2c458b2
+Late dates that blocked the project,20,20,LIVE-PRACTICE-ORG,reports/late_part_timing.csv,SIMULATED orders,2026-12-26,2c458b2
+Median seconds from the ERP's change to Blocked,0.785,,LIVE-PRACTICE-ORG,reports/late_part_timing.csv,SIMULATED orders. Once the integration has started; not a production speed,2026-12-26,2c458b2
+Slowest seconds from the ERP's change to Blocked,1.26,,LIVE-PRACTICE-ORG,reports/late_part_timing.csv,SIMULATED orders. Once the integration has started; not a production speed,2026-12-26,2c458b2
+Installation projects on the dashboard,6,,SIMULATED,docs/late_part_workflow.md,Shown in the practice org on that day,2026-12-26,2c458b2
+Blocked projects on the dashboard,2,6,SIMULATED,docs/late_part_workflow.md,26 and 5 days late,2026-12-26,2c458b2
+Open readiness tasks on the dashboard,3,,SIMULATED,docs/late_part_workflow.md,2 blocked projects and 1 at risk,2026-12-26,2c458b2

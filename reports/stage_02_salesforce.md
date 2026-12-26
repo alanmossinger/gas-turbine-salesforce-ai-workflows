@@ -1,6 +1,6 @@
 # Stage 2: Salesforce as the master
 
-The script now has its own limited user. One correction to its permissions still has to be saved. The design is in
+The script now has its own limited user. The design is in
 [salesforce_master.md](../docs/salesforce_master.md).
 
 ## Log
@@ -57,5 +57,6 @@ deletion of an asset. Running with real rights showed three things that an admin
   the org in that case. Salesforce never puts a word such as `sandbox` in the address of a production org
   ([Metadata API guide](https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-mydomainsettings.html)).
 - The access check expected the wrong code for a refused change. The change was refused in both runs.
-- **Still open:** the user cannot see the account and the description of an asset, so the public-data load and
-  `crm_check` stop there. The setup file is corrected, but not saved in the org yet.
+- The user could not see the account and the description of an asset, so the public-data load and `crm_check` stopped
+  there. *Fixed on 26 December 2026:* the corrected setup is saved, and `crm_check` ran as this user: 16 accounts and
+  135 assets, 842 values, 0 different.

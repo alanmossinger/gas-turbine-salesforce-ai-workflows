@@ -1,6 +1,6 @@
 # Current state
 
-What exists on 25 December 2026, at the end of stage 2. The first numbers are in
+What exists on 26 December 2026, after the first milestone. The first numbers are in
 [the baseline report](../reports/stage_00_baseline.md), and the Salesforce checks are in
 [the stage 2 report](../reports/stage_02_salesforce.md).
 
@@ -18,10 +18,12 @@ flowchart TB
     RAW --> READY["Label and check each hour"] --> HOURS[("Hourly table")]
     HOURS --> DB[("SQL database")]
     HOURS --> REP["Readiness report"]
+    ERP["Simulated ERP"] --> SYNC["Integration<br/>check, map, send"] --> SF
+    SF --> FLOWS["2 Flows: readiness<br/>and one task"] --> DASH["Dashboard"]
 ```
 
-**The main gap to the target:** no other system is connected to Salesforce yet, and a blocked installation
-does not create a task. The approval of a change also still happens outside Salesforce.
+**The main gap to the target:** only the simulated ERP is connected to Salesforce. The project, calendar and finance
+systems are not built, and the approval of a change still happens outside Salesforce.
 
 | Part | Code | State |
 |---|---|---|
@@ -34,10 +36,10 @@ does not create a task. The approval of a change also still happens outside Sale
 | Matching of made-up customers | `synthetic.py`, `matching.py` | Works on 43 records |
 | Hourly checks, contract and report | `readiness.py`, `contracts.py`, `readiness_report.py` | Works for two units |
 | SQL database | `warehouse.py`, `sql/` | Works for two units |
-| Simulated ERP and its messages | `simulators/erp.py`, `integration/requirements_sync.py` | Connected to the practice org; first 3 messages applied |
+| Simulated ERP and its messages | `simulators/erp.py`, `integration/requirements_sync.py` | Connected to the practice org; all 53 messages applied |
 | Project, calendar and finance systems | | Not built |
 | Salesforce Flows for readiness and its task | `salesforce/flows/` | Switched on; 10 of 11 cases passed live, and case 7 against a stand-in |
-| Salesforce reports and dashboard | | Not built |
+| Salesforce reports and dashboard | `salesforce/reports/`, `salesforce/dashboards/` | Work in the practice org, with 6 invented projects |
 | Prediction, planning, project agents | | Not built |
 
 ## Known problems
@@ -57,4 +59,4 @@ does not create a task. The approval of a change also still happens outside Sale
 | 11 | 15 of Florida's 187 turbine units have no EIA partner, most of them built since 2018 | The golden record leaves out the newest large plants. They are now listed in `unmatched.parquet` | A reviewed link for each unit, stage 3 |
 | 12 | *Fixed on 25 December 2026.* The load overwrote corrections made in Salesforce | None: no value differed when it was checked | Done in stage 2 |
 | 13 | *Fixed on 25 December 2026.* The Salesforce commands ended as a success even when a check, a load or a setup test had failed. Found in a review | Past results are not affected: they were read line by line and all passed | Done in stage 2 |
-| 14 | The limited user cannot see two asset fields, the account and the description. Found when the script first ran as that user | The public-data load and `crm_check` stop for assets. No data is affected | The setup file is corrected; it still has to be saved in the org |
+| 14 | *Fixed on 26 December 2026.* The limited user could not see two asset fields, the account and the description | None: the corrected setup is saved, and `crm_check` passes as that user | Done in stage 2 |

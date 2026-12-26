@@ -1,158 +1,335 @@
 # Gas Turbine Salesforce AI Workflows
 
+### Enterprise Master Data, Process Automation and AI for Gas Services
+
 [![Checks](https://github.com/alanmossinger/gas-turbine-salesforce-ai-workflows/actions/workflows/checks.yml/badge.svg)](https://github.com/alanmossinger/gas-turbine-salesforce-ai-workflows/actions/workflows/checks.yml)
 
-**Master data, enterprise integration and decision support for a gas turbine service business.**
+**[Results](#3-key-implementation-results)** · **[Architecture](#4-enterprise-architecture)** ·
+**[Demo](#5-working-salesforce-application)** · **[AI](#6-ai-and-responsible-automation)** ·
+**[Roadmap](#7-implementation-roadmap)** · **[Technical documentation](#8-technical-documentation-and-evidence)**
 
-The project asks: which planned installations are ready, what blocks the others, and can the
-people who decide trust the data? It uses public U.S. energy data and a free Salesforce practice
-org. It is being built in stages. **Two pieces work today: the master data agent, and Salesforce
-as the master system.** [The implementation plan](docs/implementation_plan.md) shows what comes next. This is an
-independent portfolio project, built with AI help.
+## 1. Executive summary
 
-## Master data agent
+One late part can delay a gas turbine installation, above all when nobody is told to act. And nobody can act well on data
+that they do not trust. This project works on both: trusted master data in Salesforce, and workflows that turn a problem
+into a task.
 
-**The problem.** Two U.S. agencies, EPA and EIA, describe the same generators and often
-disagree. In Florida, 84 of 206 generators have a different capacity or start year. If the
-wrong value is loaded into a CRM, the quotes and service plans built on it can be wrong too.
+It is an independent, AI-assisted portfolio proof of concept. It uses public U.S. energy data, a free Salesforce
+practice org and a simulated ERP. **Three capabilities work today:**
 
-**The approach.** Simple rules answer the known patterns. An AI agent researches the rest in
-public documents. A person decides. Only settled records reach the CRM.
-
-```mermaid
-flowchart TB
-    SRC["EPA and EIA<br/>206 generators"] --> CMP["Compare"]
-    CMP -->|"89 conflicts"| RULES["Rules"]
-    RULES -->|"16 known patterns"| QUEUE[("Review queue")]
-    RULES -->|"73 left open"| AGENT["AI agent<br/>18 researched so far"]
-    AGENT -->|"answer + evidence"| QUEUE
-    QUEUE --> PERSON(["Person decides"])
-    PERSON --> GOLD[("Golden record")]
-    CMP -->|"122 agree"| GOLD
-    GOLD -->|"135 settled,<br/>new records only"| CRM["Salesforce practice org<br/>the master"]
-```
-
-**The result so far.**
-
-![Bar chart: 18 of 89 conflicts are settled, 16 need more evidence, and 55 have no answer yet](reports/figures/stage3b_conflict_results.png)
-
-| Check | Result |
+| Capability | What it does |
 |---|---|
-| Records in Salesforce | 135 generators and 16 operators; every value sent matched when read back |
-| Loading again | Adds 0 records and leaves existing ones unchanged, also when a person has corrected them |
-| Generators held back | 71, because at least one value is still open |
-| Test on 15 reviewed answers, rules alone | 13 right, 0 wrong, 2 missed |
-| Same test, rules and agent | 13 right, 1 wrong, 1 missed |
-| Customer matching, on made-up records | All 39 true matches found among 43 records, no false merge |
-| Cost of the agent | About $0.08 per generator |
+| **Salesforce as the master** | Each customer, turbine and project has one enterprise ID. The script can add records, but not overwrite a correction |
+| **A late part becomes an action** | The ERP reports a new date. Salesforce blocks the project, gives its owner one task and updates a dashboard |
+| **AI proposes, a person decides** | An AI agent researches conflicts between two public sources. It cannot approve an answer or change a record |
 
-**What I learned.** The agent did not beat the rules on accuracy. Its value is the research:
-it finds the page, quotes it, and says when the evidence is not enough. In the test it gave
-one wrong answer with a convincing reason. That is why a person decides.
-
-### How to use AI on master data without losing control
-
-Let AI do the research, and keep the decision with a person. In practice that means five
-things:
-
-| Principle | Why it matters | In this project |
-|---|---|---|
-| Use simple rules first | They are free, give the same answer every time, and are easy to check | Rules answered 16 of the 89 conflicts |
-| Let the AI propose, never change | A wrong answer can then be stopped before it spreads | The agent has no tool to approve an answer or change a record |
-| Check its evidence with code | AI can sound sure and still be wrong | Code redoes every calculation and checks that every quote is on the page |
-| Let a person decide, and log it | Someone is responsible, and the reason can be found later | Each decision has a name, a time and a reason; a correction is kept next to the agent's answer |
-| Accept "cannot decide" | An open question is safer than a wrong value | 16 conflicts stay undecided, and those generators are not sent to the CRM |
-
-**An example.** At one Florida plant, EPA says a steam turbine started in 1999 and EIA says 2002.
-The agent found the right page in the owner's site plan: the gas turbine was finished in 1999,
-and the steam turbine was added in 2002. But it concluded that EPA was wrong. The reviewer
-corrected it: both years are right, because they describe different machines. The log keeps
-the agent's answer, the correction and the reason.
-
-Each case also has a step limit and a cost limit, and every tool call is logged.
-
-The reasons behind this design are in
-[decision record 0004](docs/decisions/0004-rules-agent-and-person.md).
-
-## Salesforce as the master
-
-**The problem.** The first version of the load overwrote anything a person had corrected in
-Salesforce. A master that a script can overwrite is not a master.
-
-**The design.** The load only adds missing records. Salesforce issues one enterprise ID for each
-customer, turbine, opportunity and project. A reference table says which ID in another system means
-which record. Where the public data later differs, a person gets a proposal to decide.
-
-**Tested in the live practice org,** not only against a stand-in:
-
-| Check | Result |
-|---|---|
-| Enterprise IDs | 195 records numbered, none empty, none repeated |
-| Links to the EIA and EPA IDs | 177 added and read back; a second run added 0 |
-| A corrected value, then a new load | The correction stayed |
-| Bad records, tried on purpose | 12 of 12 refused, each with the expected message |
-| Correct records, tried the same way | 5 of 5 accepted, then undone |
-| One customer, turbine, opportunity and project, linked | Created. `SIMULATED`: all four are invented |
-| A separate user with limited access for the script | Done: Salesforce refuses a change and a deletion of an asset |
-
-[All results](reports/stage_02_checks.csv), [the log with what went wrong](reports/stage_02_salesforce.md)
-and [the design](docs/salesforce_master.md).
-
-## Do planned gas turbines start on time?
-
-Mostly not. In 72 monthly EIA lists, **17% of planned U.S. gas turbines were running by the first
-planned month, and 62% a year later.** Turbines already under construction catch up; many of the
-others are canceled. EIA does not say why a date moved.
-[Full report and limits](reports/planned_projects.md).
-
-![Share of turbines running after the first planned date](reports/figures/stage1_planned_start_dates.png)
-
-## A late part, from the ERP to a manager's dashboard
-
-A simulated ERP reports a new arrival date. Salesforce compares it with the date promised to the customer, blocks
-the project if the part is late, and gives its owner one task. The dashboard shows a manager what is late.
-In 20 repeats, a late part blocked its project in 0.8 seconds in the middle and 1.3 at the slowest, once the
-integration runs. Everything in it is invented. [How it works, and the 11 cases](docs/late_part_workflow.md).
+Each step was designed, approved, tested and written down, with more than 300 automated tests, 7
+[decision records](docs/decisions) and [the known problems](docs/current_state.md#known-problems).
 
 ![Salesforce dashboard with simulated data: 2 of 6 installations are blocked, by 26 and 5 days, and 3 tasks are open](reports/figures/salesforce_installation_readiness.png)
 
-## Project status
+*The dashboard in the practice org, 26 December 2026. Its projects, orders and dates are invented.*
 
-| Part | Status |
+## 2. Business problems addressed
+
+These are common problems in industrial service, not facts about one company.
+
+| Problem | Solution | Works today with |
+|---|---|---|
+| Each system has its own customer, equipment and project numbers | One Salesforce record with an enterprise ID, linked to each system's own number | Public operators and generators, and invented projects |
+| Sources disagree about the same machine | Checks and rules, then AI research, then a person decides | Public data; 55 of 89 conflicts are not researched yet |
+| The project team hears too late about a late part | The ERP sends the date, Salesforce decides, and the owner gets one task | A simulated ERP |
+| The backlog is collected by hand | A dashboard with blocked projects, late parts and open tasks | 6 invented projects |
+
+**The business value is not measured yet.** A pilot with real systems should compare installations finished on
+schedule, age of the backlog, work finished per month, coordination hours, complete records and duplicates.
+
+## 3. Key implementation results
+
+Each result has a label that says what kind of evidence it is:
+
+- `PUBLIC-OBSERVED`: real public data, or a result computed from it
+- `LIVE-PRACTICE-ORG`: really done in the free Salesforce practice org
+- `SIMULATED`: invented business records
+- `MOCK-TESTED`: tested against a stand-in, not the real system
+- `PLANNED`: proposed, not built
+
+| Result | Value | Evidence | Date and scope | Source |
+|---|---|---|---|---|
+| Public records in Salesforce | **135** generators and **16** operators; every value matched when read back | `LIVE-PRACTICE-ORG` | 26 Dec 2026. Florida; operators are not customers | [Check](reports/crm_check.csv) |
+| Enterprise IDs | **195**, none empty or repeated | `LIVE-PRACTICE-ORG` | 25 Dec 2026. 151 public records and 44 samples that came with the org | [Log](reports/stage_02_salesforce.md) |
+| Links to EIA and EPA numbers | **177** added; a second run added 0 | `LIVE-PRACTICE-ORG` | 25 Dec 2026. Exact matches only | [Log](reports/stage_02_salesforce.md) |
+| Loading the data again | **0** records added; a correction stayed | `LIVE-PRACTICE-ORG` | 25 Dec 2026. 135 generators, 1 corrected on purpose | [Checks](reports/stage_02_checks.csv) |
+| Data quality rules | **12 of 12** bad records refused; 5 of 5 correct ones accepted, then undone | `LIVE-PRACTICE-ORG` | 25 Dec 2026. Tried on purpose | [Checks](reports/stage_02_checks.csv) |
+| Late part workflow | **10** cases passed with **2** Salesforce Flows | `LIVE-PRACTICE-ORG`, `SIMULATED` orders | 25 and 26 Dec 2026. Late, repeated, old and unknown messages | [Cases](docs/late_part_workflow.md#how-it-is-proven) |
+| Broken connection | **1** case passed | `MOCK-TESTED` | 26 Dec 2026. Not tried in the org | [Cases](docs/late_part_workflow.md#how-it-is-proven) |
+| From the ERP's change to a blocked project | **0.8 s** median, 1.3 s slowest | `LIVE-PRACTICE-ORG`, `SIMULATED` orders | 26 Dec 2026. 20 repeats, once the integration has started; not a production speed | [Every repeat](reports/late_part_timing.csv) |
+| Dashboard | **6** projects, 2 blocked, 3 open tasks | `LIVE-PRACTICE-ORG`, `SIMULATED` projects | 26 Dec 2026 | [Workflow](docs/late_part_workflow.md#the-dashboard) |
+| Conflicts in public data | **84 of 206** generators; 71 held back | `PUBLIC-OBSERVED` | EPA 2023 and EIA 2024. Florida generators found in both | [Ledger](reports/evidence_ledger.csv) |
+
+> **Why dates matter: public data.** `PUBLIC-OBSERVED`. 72 monthly EIA lists, up to November 2026, show 214 planned
+> U.S. gas turbines for at least a year after their first planned date. **17% were running by that month, and 62% a
+> year later.** This is the owner's plan, not a manufacturer's delivery date, and EIA does not say why a date moved.
+> [Full report, chart and limits](reports/planned_projects.md).
+
+## 4. Enterprise architecture
+
+One diagram shows a proposed target. The other three show what is built.
+
+**Colors:** gray is a source or ordinary code, blue is Salesforce, orange is AI, green is a person or a result. **A dashed
+line means proposed.**
+
+### A. Enterprise architecture: the proposed target
+
+```mermaid
+flowchart TB
+  accTitle: Enterprise architecture, proposed target
+  accDescr: SAP, OnePM, a global event calendar and finance would connect through an integration layer to Salesforce, which holds the shared master data. Only the simulated ERP is connected today. Salesforce feeds Flows, AI agents and dashboards.
+  SAP["<b>SAP</b><br/>materials, orders, costs<br/>(proposed)"]
+  PM["<b>OnePM</b><br/>project execution<br/>(proposed)"]
+  CAL["<b>Global Event Calendar</b><br/>resources<br/>(proposed)"]
+  FIN["<b>Finance</b><br/>financial performance<br/>(proposed)"]
+  ERP["<b>Simulated ERP</b><br/>arrival dates of parts<br/>(implemented)"]
+  INT["<b>Integration</b><br/>checks, ID mapping, safe retries"]
+  SF["<b>Salesforce: enterprise master data</b><br/>customers, installed base,<br/>opportunities, projects<br/>enterprise IDs, ownership, quality"]
+  AUTO["<b>Salesforce Flow</b><br/>known rules"]
+  AI["<b>Python AI agents</b><br/>research and recommend"]
+  BI["<b>Reports and dashboards</b><br/>monitor and decide"]
+  VAL["<b>Target business value</b><br/>better execution, visibility, fewer delays"]
+  SAP <-.-> INT
+  PM <-.-> INT
+  CAL <-.-> INT
+  FIN <-.-> INT
+  ERP --> INT
+  INT --> SF
+  SF --> AUTO
+  SF -.-> AI
+  SF --> BI
+  AUTO -.-> VAL
+  AI -.-> VAL
+  BI -.-> VAL
+  classDef proposed fill:#f9fafb,stroke:#6b7280,stroke-dasharray:5 5,color:#111827
+  classDef code fill:#e5e7eb,stroke:#4b5563,color:#111827
+  classDef salesforce fill:#dbeafe,stroke:#1d4ed8,color:#111827
+  classDef ai fill:#ffedd5,stroke:#c2410c,color:#111827
+  class SAP,PM,CAL,FIN,VAL proposed
+  class ERP,INT code
+  class SF,AUTO,BI salesforce
+  class AI ai
+```
+
+*No real SAP, OnePM, calendar or finance system is connected. The AI agent exists, but it researches public data; its
+link to Salesforce data is proposed. [Image](docs/images/architecture_a_target.png).*
+
+Salesforce holds the shared identity of each customer, turbine, opportunity and project. Orders, costs and detailed
+schedules stay in the systems that own them.
+
+### B. Master data management: implemented in the practice org
+
+```mermaid
+flowchart TB
+  accTitle: Master data management, implemented in the practice org
+  accDescr: Public EIA and EPA data is checked and compared. Records that agree go to Salesforce as new records. Conflicts go through rules, an AI agent and a person. Unresolved ones are held back. Existing Salesforce values are never overwritten.
+  SOURCES["Public EIA and EPA data"] --> CHECK["Check and compare"]
+  CHECK -->|"agree and complete"| READY["Settled new records"]
+  CHECK -->|"conflict or missing value"| REVIEW["Rules and AI agent propose,<br/>a data steward decides"]
+  REVIEW -->|"approved"| READY
+  REVIEW -->|"unresolved"| HOLD["Held back"]
+  READY -->|"add only, never overwrite"| SF["<b>Salesforce master data</b>"]
+  SF --> IDS["Enterprise ID, linked to<br/>each system's own ID"]
+  SF -->|"public value differs later"| PROPOSAL["Difference is reported,<br/>the steward decides"]
+  classDef code fill:#e5e7eb,stroke:#4b5563,color:#111827
+  classDef salesforce fill:#dbeafe,stroke:#1d4ed8,color:#111827
+  classDef person fill:#dcfce7,stroke:#15803d,color:#111827
+  class SOURCES,CHECK,READY,HOLD code
+  class SF,IDS salesforce
+  class REVIEW,PROPOSAL person
+```
+
+*The decision is made on a review page outside Salesforce. Approval inside Salesforce is planned.
+[Image](docs/images/architecture_b_master_data.png).*
+
+| ID | Example | Issued by | Used for |
+|---|---|---|---|
+| Record ID | 18 letters and digits | Salesforce, different in every org | Links inside one org |
+| Source ID | `676-5ST` | EIA, EPA, the ERP and others | Finding the record that a system means |
+| Enterprise ID | `AST-000042` | Salesforce, once | The one name shared by all systems |
+
+The data steward owns the name, capacity and start year. The load fills them in once and cannot change them.
+[Who owns each field](docs/salesforce_master.md#who-owns-each-field).
+
+### C. Installation readiness: implemented with a simulated ERP
+
+```mermaid
+flowchart TB
+  accTitle: Installation readiness, implemented with a simulated ERP
+  accDescr: The simulated ERP sends a late date. The Python integration checks it and updates a Project Requirement in Salesforce. The first Flow sets the readiness. The second Flow opens or closes one task. The dashboard shows the result.
+  ERP["Simulated ERP:<br/>a part arrives later"] --> API["Python integration:<br/>check, map, replay safely"]
+  API --> REQ["Project Requirement:<br/>new arrival date"]
+  REQ --> FLOW["<b>Flow 1: set the readiness</b>"]
+  FLOW -->|"blocked or at risk"| TASK["Flow 2: one open task<br/>for the project's owner"]
+  FLOW -->|"no longer blocked or at risk"| CLOSE["Flow 2: close the task"]
+  CLOSE --> CONFIRM["A person confirms<br/>that it is ready"]
+  FLOW --> DASH["Dashboard: readiness,<br/>late parts, open tasks"]
+  classDef code fill:#e5e7eb,stroke:#4b5563,color:#111827
+  classDef salesforce fill:#dbeafe,stroke:#1d4ed8,color:#111827
+  classDef person fill:#dcfce7,stroke:#15803d,color:#111827
+  class ERP,API code
+  class REQ,FLOW,TASK,CLOSE,DASH salesforce
+  class CONFIRM person
+```
+
+*Implemented in the practice org. Every order and project is invented. [Image](docs/images/architecture_c_readiness.png).*
+
+**Example:** the target date is 1 June 2027. One part moves from 10 May to 21 June, so the project is blocked and 20 days
+late.
+
+- **The ERP sends facts, and Salesforce decides.** The rule exists in one place.
+- **Repeated messages change nothing,** and older ones are set aside.
+- **"At risk"** means that a part arrives in the last 14 days before the target date. The 14 days are an assumption.
+
+### D. Responsible AI: implemented for public data
+
+```mermaid
+flowchart TB
+  accTitle: Responsible AI, implemented for public data
+  accDescr: Rules answer known conflicts. The AI agent researches the rest. Code checks its evidence. A person reviews every answer. Only approved answers prepare Salesforce records, and unclear ones are held back.
+  CASE["Two sources disagree"] --> RULES["Fixed rules"]
+  RULES -->|"known pattern"| REVIEW["<b>A person decides</b>"]
+  RULES -->|"unresolved"| AGENT["<b>Python AI agent</b><br/>searches documents,<br/>collects evidence"]
+  AGENT --> VERIFY["Code checks quotes<br/>and calculations"]
+  VERIFY --> REVIEW
+  REVIEW -->|"approved or corrected"| GOLD["Prepared as a new record"]
+  REVIEW -->|"not enough evidence"| HOLD["Held back"]
+  GOLD --> SF["Salesforce master data:<br/>controlled load only"]
+  classDef code fill:#e5e7eb,stroke:#4b5563,color:#111827
+  classDef salesforce fill:#dbeafe,stroke:#1d4ed8,color:#111827
+  classDef ai fill:#ffedd5,stroke:#c2410c,color:#111827
+  classDef person fill:#dcfce7,stroke:#15803d,color:#111827
+  class CASE,RULES,VERIFY,GOLD,HOLD code
+  class AGENT ai
+  class REVIEW person
+  class SF salesforce
+```
+
+*Implemented in Python. It is not Agentforce, Salesforce's own agent product.
+[Image](docs/images/architecture_d_ai_agent.png).*
+
+## 5. Working Salesforce application
+
+The example from diagram C, in the practice org:
+
+![Salesforce page of an invented installation project: target date 1 June 2027, latest arrival 21 June 2027, 20 days late, readiness Blocked, and one open task for the owner](reports/figures/salesforce_blocked_project.png)
+
+*An Installation Project, 25 December 2026. It has its own enterprise ID and is linked to its customer, opportunity and
+turbine. Salesforce calculated the 20 days, set the project to Blocked and created the task. All names are invented.*
+
+**The five-minute demo:**
+
+| Minute | Show | Point |
+|---|---|---|
+| 1 | A public operator and one of its generators | Public data, checked, loaded and read back |
+| 2 | The generator's enterprise ID and its System References | Each system keeps its own number, and one ID connects them |
+| 3 | An installation project turning from Ready to Blocked | The ERP sends a date, and Salesforce decides |
+| 4 | The two Flows, then the same message again | One rule, one task, nothing added twice |
+| 5 | The dashboard | What is blocked, by how long, and who has a task |
+
+[The demo guide](docs/demo.md) has the starting state, the commands, what should happen, and how to put everything back.
+
+## 6. AI and responsible automation
+
+| Tool | Best for |
 |---|---|
-| Data gathering: EPA, EIA and weather, with checks and a manifest | Done for one plant with two sister units, 2019 to 2024 |
-| SQL database of hourly operation, with five example queries | Done for the same plant |
-| Master data agent, review page and CRM load | Working; 55 conflicts not researched yet |
-| Data contract and readiness report for the hourly data | Done for the same plant |
-| Planned gas turbines in the U.S.: do they start on time? | Done, from 72 monthly EIA files |
-| Baseline: every number recomputed from the files | Done, with Salesforce read back |
-| Salesforce as the master system, with projects and enterprise IDs | Working in the practice org; the script runs as a limited user |
-| Automatic checks, exact package versions and the published decision log | Done |
-| Simulated ERP and its messages | Connected to the practice org; every message so far arrived |
-| Simulated project, calendar and finance systems | Planned |
-| Salesforce Flows for blocked installations | 10 of 11 cases passed in the practice org. Case 7, a broken connection, is tested against a stand-in only |
-| Dashboard for blocked installations | Working in the practice org, with 6 invented projects |
-| Prediction, planning and project agents | Planned |
+| **Salesforce Flow** | Fixed rules that must give the same answer every time |
+| **Python integration** | Connecting systems: checks, ID mapping, retries and a log |
+| **Python AI agent** | Research in public documents, which fixed rules cannot do |
 
-## Limits
+### The path of a conflict, in numbers
 
-- **Public data only.** There are no sensors from inside the turbine, and load is measured
-  before the plant's own use.
-- **The 206 generators are not all of Florida's.** 15 of 187 turbine units have no link between
-  EPA and EIA, and most of them were built since 2018. They are listed, not guessed.
-- **Salesforce is a free practice org,** not a company system. The load only adds new records,
-  and nothing is sent back to the sources.
-- **The test is small.** It has 15 answers. The labels were drafted with an AI model and
-  checked by one reviewer, and the rules were written after studying these same Florida cases.
-- **One person reviewed everything.** 28 of the 34 decisions were approved in two groups, not
-  one by one.
-- **The customer, ERP and project records are made up,** with errors planted on purpose. They
-  are never linked to a real operator.
+```mermaid
+flowchart TB
+  accTitle: The master data agent in numbers
+  accDescr: Of 206 generators, 122 agree and 84 have 89 conflicts. Rules answer 16 conflicts and leave 73 open. The AI agent has researched 18 of them. A person decides. 135 generators are settled and sent to Salesforce as new records.
+  SRC["EPA and EIA<br/>206 generators"] --> CMP["Compare"]
+  CMP -->|"89 conflicts"| RULES["Rules"]
+  RULES -->|"16 known patterns"| QUEUE[("Review queue")]
+  RULES -->|"73 left open"| AGENT["AI agent<br/>18 researched so far"]
+  AGENT -->|"answer + evidence"| QUEUE
+  QUEUE --> PERSON(["Person decides"])
+  PERSON --> GOLD[("Golden record")]
+  CMP -->|"122 agree"| GOLD
+  GOLD -->|"135 settled,<br/>new records only"| CRM["Salesforce practice org<br/>the master"]
+  classDef code fill:#e5e7eb,stroke:#4b5563,color:#111827
+  classDef salesforce fill:#dbeafe,stroke:#1d4ed8,color:#111827
+  classDef ai fill:#ffedd5,stroke:#c2410c,color:#111827
+  classDef person fill:#dcfce7,stroke:#15803d,color:#111827
+  class SRC,CMP,RULES,QUEUE,GOLD code
+  class AGENT ai
+  class PERSON person
+  class CRM salesforce
+```
 
-## Run it
+1. **Compare.** EPA and EIA describe the same 206 generators. For 122 of them the values agree: capacity within 5%, and
+   start years less than 2 years apart. The other 84 have 89 conflicts, because some differ in both values.
+2. **Rules** recognize a known pattern in 16 conflicts and leave 73 open.
+3. **The AI agent** has researched 18 of those 73 and proposes an answer with evidence. The other 55 wait.
+4. **A person** approves, corrects or rejects every proposal, or says that it cannot be decided.
+5. **The golden record** is the prepared list. The 122 that agree, plus 13 that a person settled, make 135.
+6. **Salesforce** receives only those 135. The other 71 generators are held back.
 
-You need Python 3.12; the exact package versions are in `requirements.lock`. The tests need no keys
-and no downloads. GitHub runs them on Windows and Linux after every push.
+### Did the AI help?
+
+The same 15 reviewed answers, `PUBLIC-OBSERVED`:
+
+| | Right | Wrong | Missed |
+|---|---|---|---|
+| Rules alone | 13 | 0 | 2 |
+| Rules and agent | 13 | 1 | 1 |
+
+**The agent did not raise the number of right answers.** Its value is the research: it finds the page, quotes it, and
+says when the evidence is not enough. A run cost about $0.08 on average, over 25 runs. The test is small: AI helped to
+draft the labels, one person checked them, and the rules were written after seeing the same cases.
+
+**One mistake, caught by a person.** For one plant, EPA says a steam turbine started in 1999 and EIA says 2002. The agent
+found the right page, but concluded that EPA was wrong. The reviewer corrected it: both years are right, because they
+describe different machines.
+
+**That is why a person decides.** The agent has no tool to approve an answer or change a record. Each case has a step
+limit and a cost limit. Every tool call and every decision is logged. [The full story](docs/master_data_agent.md).
+
+## 7. Implementation roadmap
+
+| Area | Status | Details |
+|---|---|---|
+| Master records and enterprise IDs | Implemented in the practice org | Public operators and generators; invented customer, opportunity and projects. No site record yet |
+| Master data governance | Partly implemented | 12 validation rules, protected corrections, decision log. Approval inside Salesforce is planned |
+| ERP workflow, Flows, dashboard | Implemented with `SIMULATED` orders and projects | One way: nothing is sent back to the ERP |
+| AI research on conflicts | Implemented in Python | 18 of 73 open conflicts researched |
+| Security | Partly implemented | Salesforce refused the script's user when it tried to change or delete a generator. Company login, user roles and monitoring are planned |
+| SAP, OnePM, calendar, finance | `PLANNED` | Nothing built |
+| Prediction, crew planning, project agent | `PLANNED` | [Hourly data](reports/readiness.md) is checked for 2 units at 1 plant |
+
+**What a company could do next.** A proposal, not a commitment:
+
+1. **Discover.** Map the process, who owns each field, each system's IDs, and today's numbers.
+2. **Pilot.** Try the master data and one workflow with real roles and a few typical projects.
+3. **Integrate.** Connect the real systems with their owners. Test access, retries, volume and monitoring.
+4. **Measure.** Compare use, results, cost and safety with the starting point. Expand only if it works.
+
+**Limits:**
+
+- **Salesforce is a free practice org,** not a company system.
+- **Public data only.** There are no sensors from inside the turbine, and load is measured before the plant's own use.
+- **Some generators are missing.** 15 of Florida's 187 turbine units have no link between EPA and EIA.
+- **One person reviewed everything.** 28 of the 34 final decisions were approved in two groups, not one by one.
+- **The review page has no login.** It is made for one person on one computer.
+
+[All known problems](docs/current_state.md#known-problems) and [the full plan](docs/implementation_plan.md).
+
+## 8. Technical documentation and evidence
+
+You need Python 3.12. The tests need no keys, no downloads and no Salesforce org, because stand-ins replace the outside
+systems. GitHub runs them on Windows and Linux after every push.
 
 ```
 git clone https://github.com/alanmossinger/gas-turbine-salesforce-ai-workflows.git
@@ -163,61 +340,20 @@ pip install -c requirements.lock -e ".[dev]"
 pytest
 ```
 
-To rebuild the results, copy `.env.example` to `.env` and add a free
-[EPA API key](https://www.epa.gov/power-sector/cam-api-portal). Then run these in order:
+[Run the whole project](docs/run_it.md) lists all 20 steps, which of them need a key or a Salesforce org, and what you can
+reproduce.
 
-| Step | Command |
+| Topic | Documents |
 |---|---|
-| 1. Download the public data | `python -m gtperf.ingest` |
-| 2. Download the owners' site plans | `python -m gtperf.documents` |
-| 3. Find the conflicts | `python -m gtperf.conflicts` |
-| 4. Restore the published decisions | `python -m gtperf.decisions restore` |
-| 5. Send the rules' answers to the review queue | `python -m gtperf.rule_proposals` |
-| 6. Research one case with the agent (paid, needs a Claude API key) | `python -m gtperf.agent.reconcile 7873-3` |
-| 7. Review the answers | `streamlit run src/gtperf/review_page.py` |
-| 8. Test the Salesforce setup, nothing saved; add `deploy` to save it | `python -m gtperf.integration.setup_crm` |
-| 9. Preview the new records for Salesforce; add `load` to send them | `python -m gtperf.integration.crm` |
-| 10. Preview the ID links; add `references` to send them | `python -m gtperf.integration.migrate` |
-| 11. Build the unit registry | `python -m gtperf.master_data` |
-| 12. Check and label every hour of operation | `python -m gtperf.readiness` |
-| 13. Write the readiness report | `python -m gtperf.readiness_report` |
-| 14. Build the SQL database and run its queries | `python -m gtperf.warehouse` |
-| 15. Compare Salesforce with the golden record, read only | `python -m gtperf.integration.crm_check` |
-| 16. Download 72 monthly EIA files (742 MB) | `python -m gtperf.eia860m` |
-| 17. Read them into one table | `python -m gtperf.planned` |
-| 18. Follow every planned gas turbine | `python -m gtperf.schedule` |
-| 19. Write the report on planned start dates | `python -m gtperf.schedule_report` |
-| 20. Recompute the headline numbers | `python -m gtperf.baseline` |
+| Architecture | [Detailed diagrams](docs/architecture.md) · [decision records](docs/decisions) |
+| Salesforce master data | [Design and field ownership](docs/salesforce_master.md) · [log, with what went wrong](reports/stage_02_salesforce.md) · [setup guide](docs/crm_setup.md) · [setup files](salesforce) |
+| Late part workflow | [Design, cases and results](docs/late_part_workflow.md) · [demo guide](docs/demo.md) |
+| AI agent | [Results and lessons](docs/master_data_agent.md) · [why a person decides](docs/decisions/0004-rules-agent-and-person.md) |
+| Evidence | [Data and AI results](reports/evidence_ledger.csv) · [Salesforce results](reports/salesforce_evidence.csv) · [baseline](reports/stage_00_baseline.md) · [published decisions](data/labels/decision_log.csv) |
+| Plan | [Implementation plan](docs/implementation_plan.md) · [current state and known problems](docs/current_state.md) |
+| Data | [Data model](docs/data_model.md) · [dictionary](docs/data_dictionary.md) · [SQL](sql) · [data foundation](reports/stage_01_data.md) · [hourly data readiness](reports/readiness.md) |
+| Public data studies | [Planned gas turbines](reports/planned_projects.md) · [unit screening](reports/unit_screening.md) · [data gathering notebook](notebooks/01_data_gathering.ipynb) |
+| Terms | [Glossary in plain language](docs/glossary.md) |
 
-Steps 8, 9, 10 and 15 need a free Salesforce org. [The setup guide](docs/crm_setup.md) explains how.
-
-**What you can reproduce.** The 35 decisions are in
-[data/labels/decision_log.csv](data/labels/decision_log.csv). Steps 1, 3 and 4 and the preview in step 9 give the
-same 16 operators and 135 generators. This was checked in a fresh copy, with the same downloaded files.
-The agent's own runs are not in the repository. Running it again costs money and can give other answers.
-To make your own decisions, skip step 4 and use steps 5 to 7.
-
-## Where to look
-
-- [Implementation plan](docs/implementation_plan.md) and [current state](docs/current_state.md): what is
-  built, what is not, and the known problems.
-- [Baseline](reports/stage_00_baseline.md) and [evidence ledger](reports/evidence_ledger.csv): every number and its source.
-- [Data foundation](reports/stage_01_data.md): how incomplete records are held back, and what is missing.
-- [Planned gas turbines](reports/planned_projects.md): how often they start on the first planned date.
-- [One late part, from the ERP to a task](docs/late_part_workflow.md): the design and the results. 10 of 11 cases passed live, and a dashboard shows the result. All orders and projects are invented.
-- [Salesforce as the master](docs/salesforce_master.md): the design, who owns each field, and the steps.
-- [Architecture](docs/architecture.md): diagrams from the whole system down to the agent.
-- [Decision records](docs/decisions): what was chosen, what was not, and why.
-- [Data gathering notebook](notebooks/01_data_gathering.ipynb): the sources and first findings.
-- [Data readiness](reports/readiness.md): is the hourly data good enough to model?
-- [Unit screening](reports/unit_screening.md): how the turbines were chosen.
-- [SQL](sql): the database tables and five example queries.
-- [Data model](docs/data_model.md): the table diagram and how changes over time are handled.
-- [Data dictionary](docs/data_dictionary.md): every column, its unit and its source.
-- [Glossary](docs/glossary.md): the terms in plain language.
-
-## Sources
-
-EPA Clean Air Markets data, the EPA-EIA Power Sector Data Crosswalk, EIA Forms 860 and 860M, and Florida
-utilities' ten-year site plans. Weather data by [Open-Meteo.com](https://open-meteo.com/),
-licensed CC BY 4.0.
+**Sources:** EPA Clean Air Markets data, the EPA-EIA Power Sector Data Crosswalk, EIA Forms 860 and 860M, and Florida
+utilities' ten-year site plans. Weather data by [Open-Meteo.com](https://open-meteo.com/), licensed CC BY 4.0.

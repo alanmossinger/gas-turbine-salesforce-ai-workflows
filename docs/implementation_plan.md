@@ -68,7 +68,8 @@ They do not show a business saving, because the projects are invented.
 
 ## Kinds of evidence
 
-Every number in [the evidence ledger](../reports/evidence_ledger.csv) carries one label.
+Every number in the evidence ledgers, for [data and AI](../reports/evidence_ledger.csv) and for
+[Salesforce](../reports/salesforce_evidence.csv), carries one label.
 
 | Label | Meaning |
 |---|---|

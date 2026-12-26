@@ -1,14 +1,14 @@
-## The concept: diagram levels
-
-Architects draw a system at several zoom levels, like map scales. The common naming comes from the C4 model:
-
-Level	Shows	In this project
-1. Context	The whole system as one box: who uses it, and which outside systems it talks to	EPA, EIA and weather go in; analysts and engineers get answers
-2. Container	The separately runnable parts and data stores inside that box	Ingest job, data zones, API service, agent
-3. Component	The modules inside one container	ingest.py, master_data.py, readiness.py …
-
-
 # Architecture
+
+The README shows [four diagrams for a quick overview](../README.md#4-enterprise-architecture). This page has the details.
+
+The levels follow the C4 model, which draws a system at several zoom levels, like map scales:
+
+| Level | Shows | In this project |
+|---|---|---|
+| 1. Context | The whole system as one box, who uses it, and the outside systems | EPA, EIA and weather go in; analysts and engineers get answers |
+| 2. Container | The parts and data stores inside that box | Ingest job, data zones, API service, agent |
+| 3. Component | The modules inside one container | The master data agent |
 
 ## Level 1: Context
 
@@ -216,12 +216,7 @@ Salesforce, which is the master from then on. The design above goes further, bec
 sent back to the source systems.
 
 
-# Decision record 0001
-
-Why decision records exist: a diagram shows what the system looks like. A decision record shows why, and which alternatives were turned down. A year from now, nobody remembers why the code lives in src/; the record does. In an interview, "here are the decisions I recorded and the options I rejected" shows judgment, not just output.
-
-The usual format is an ADR (architecture decision record): a short file with a number, written once and never rewritten. If the decision changes, you write a new record that replaces it.
-
+The reasons behind the design are in [the decision records](decisions).
 
 ## Change log
 - 2026-12-17: Level 1 context and Level 2 containers drafted. See decision 0001.
@@ -247,3 +242,4 @@ The usual format is an ADR (architecture decision record): a short file with a n
 - 2026-12-26: 10 of 11 cases of the late part passed in the practice org. Case 7, a broken connection, is tested against a stand-in only.
 - 2026-12-26: Dashboard, 3 reports and 5 more demo projects saved in the practice org.
 - 2026-12-26: First milestone complete: one late part, from the simulated ERP to a task and a dashboard, in about 1 second.
+- 2026-12-26: Four overview diagrams added to the README: the proposed target, master data, installation readiness and the AI agent.
