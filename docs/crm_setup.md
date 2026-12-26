@@ -124,6 +124,17 @@ python -m gtperf.integration.live_checks access
 The `.env` file stays the same. To save new setup files or run the `correction` check, set Run As back to your
 own user first, and change it again afterwards. The wording on screen can differ a little.
 
+## 7. Show the IDs on the generator's page
+
+The setup files do not include this page layout, so the enterprise ID and the System References stay hidden until
+someone adds them. This changes only what the page shows.
+
+1. Setup > Object Manager > **Asset** > **Page Layouts** > **Asset Layout**.
+2. From **Fields**, drag **Enterprise ID** to just under Asset Name.
+3. From **Related Lists**, drag **System References** to the Related Lists area. Click its wrench, add **Reference
+   Key** and **Matched By**, and click OK.
+4. Save. Open a generator and press Ctrl + Shift + R, because the browser can keep the old page.
+
 ## What the load does not do
 
 - It never deletes. A generator that was sent and later gets a new conflict keeps its last

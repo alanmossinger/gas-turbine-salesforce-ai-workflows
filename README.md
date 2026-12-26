@@ -28,7 +28,8 @@ Each step was designed, approved, tested and written down, with more than 300 au
 
 ![Salesforce dashboard with simulated data: 2 of 6 installations are blocked, by 26 and 5 days, and 3 tasks are open](reports/figures/salesforce_installation_readiness.png)
 
-*The dashboard in the practice org, 26 December 2026. Its projects, orders and dates are invented.*
+*The dashboard in the practice org, 26 December 2026. Its projects, orders and dates are invented.
+[What it shows](#the-dashboard-for-managers).*
 
 ## 2. Business problems addressed
 
@@ -152,8 +153,20 @@ flowchart TB
 | ID | Example | Issued by | Used for |
 |---|---|---|---|
 | Record ID | 18 letters and digits | Salesforce, different in every org | Links inside one org |
-| Source ID | `676-5ST` | EIA, EPA, the ERP and others | Finding the record that a system means |
-| Enterprise ID | `AST-000042` | Salesforce, once | The one name shared by all systems |
+| Source ID | `612-CT1` | EIA, EPA, the ERP and others | Finding the record that a system means |
+| Enterprise ID | `AST-000017` | Salesforce, once | The one name shared by all systems |
+
+**One example with real public data:**
+
+<img src="docs/images/example_enterprise_ids.png" width="640" alt="Card for Florida Power & Light Co: enterprise customer ID CUST-000020, EIA operator ID 6452, 66 generators in Salesforce, data owner: data steward. One generator, Fort Myers 612-CT1, has enterprise ID AST-000017, EIA number 612-CT1 and EPA number 612-PFM3A">
+
+*A drawing of values read from the practice org on 26 December 2026, not a Salesforce screen.
+[The real screens](#one-generator-one-enterprise-id).*
+
+- **The same generator has two outside numbers.** EIA calls it `612-CT1`, and EPA calls it `612-PFM3A`.
+- **Salesforce gives it one shared ID,** `AST-000017`, and remembers both numbers.
+- **In a company,** its SAP and OnePM numbers would be linked in the same way (`PLANNED`).
+- **The card has no sale or installation,** because real ones are not public. Those in this project are invented.
 
 The data steward owns the name, capacity and start year. The load fills them in once and cannot change them.
 [Who owns each field](docs/salesforce_master.md#who-owns-each-field).
@@ -217,14 +230,43 @@ flowchart TB
 
 ## 5. Working Salesforce application
 
-The example from diagram C, in the practice org:
+These are real screens from the practice org.
+
+### One generator, one enterprise ID
+
+![Salesforce page of the generator Fort Myers 612-CT1, with its account Florida Power & Light Co and its enterprise ID AST-000017](reports/figures/salesforce_enterprise_id.png)
+
+![The two System References of the same generator: 612-CT1 in EIA, matched by exact ID, and 612-PFM3A in EPA, matched by the crosswalk](reports/figures/salesforce_system_references.png)
+
+*Public data, 26 December 2026. EIA and EPA use different numbers for this generator. Salesforce gives it one enterprise
+ID and keeps both numbers. The operator is not a customer.*
+
+### A late part blocks a project
 
 ![Salesforce page of an invented installation project: target date 1 June 2027, latest arrival 21 June 2027, 20 days late, readiness Blocked, and one open task for the owner](reports/figures/salesforce_blocked_project.png)
 
 *An Installation Project, 25 December 2026. It has its own enterprise ID and is linked to its customer, opportunity and
 turbine. Salesforce calculated the 20 days, set the project to Blocked and created the task. All names are invented.*
 
-**The five-minute demo:**
+### The rule that decides
+
+![Flow Builder diagram of the active Set Readiness Flow: it asks when the last part arrives and sets the project to Blocked, At risk, Ready or Not assessed](reports/figures/salesforce_flow_set_readiness.png)
+
+*The Set Readiness Flow, active in the practice org, 26 December 2026. Only a person's confirmation can make a project Ready.*
+
+### The dashboard for managers
+
+![Dashboard in Salesforce with three parts: projects by readiness, late parts with days late, and open tasks with their owner](reports/figures/salesforce_installation_readiness.png)
+
+*Built with standard Salesforce reports, 26 December 2026. All projects, orders and dates are invented.*
+
+| Question | Answer on the dashboard |
+|---|---|
+| How many can start on time? | 2 of 6 projects are blocked, 1 is at risk, and 3 are not assessed yet |
+| What is late, and by how long? | A turbine blade set by 26 days, and a rotor bearing set by 5 days |
+| Is someone working on it? | 3 open tasks, one for each blocked or at-risk project |
+
+### The five-minute demo
 
 | Minute | Show | Point |
 |---|---|---|
