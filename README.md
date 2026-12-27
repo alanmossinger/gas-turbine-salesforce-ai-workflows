@@ -67,21 +67,22 @@ Each result has a label that says what kind of evidence it is:
 
 [All results, with dates, scope and sources](reports/key_results.md).
 
-### Why dates matter: look at the construction stage
+### Why dates matter: few turbines start on time
 
-![Line chart with labels: of 87 turbines already being built, 25% started on time, 63% up to a year late and 11% were not running after a year. Of 127 not being built yet, 11% started on time, 33% up to a year late and 56% were not running after a year](reports/figures/stage1_planned_start_dates.png)
+![One bar for 214 planned gas turbines, split into 17% on time, 45% up to a year late, 8% over a year late, 7% still planned and 23% canceled or postponed](reports/figures/stage1_planned_start_dates.png)
 
-`PUBLIC-OBSERVED`. Did planned gas turbines start by the first date that their owners gave? This chart follows 214 of them
-across the U.S., using 72 monthly EIA lists up to November 2026. The blue line is the turbines already being built
-when first listed (87, of which 10 were already complete). The orange line is those not being built yet (127).
+`PUBLIC-OBSERVED`. The line stands for 214 planned gas turbines across the U.S., from 72 monthly EIA lists. It is split by
+what had happened to them by November 2026, compared with the first start date that their owners gave:
 
-- **Few start on time.** 25% of those being built (22 of 87), and 11% of the others (14 of 127).
-- **A year later, the two groups are very different.** Only 11% of those being built were still not running, against 56% of
-  the others.
-- **Some may never run.** 35% of those not being built yet were canceled or postponed, against 6% of the first group.
+- **On time:** 36 turbines, about 1 in 6.
+- **Late:** 97 started up to a year late, and 18 later than that.
+- **Not started:** 49 were canceled or postponed, 10 are still planned, and 4 have an unknown outcome.
 
-**Conclusion: plan parts and crews by the construction stage, not only by the date.** Under construction, allow for a
-delay. Not started, commit with care.
+**The construction stage tells you which dates to trust.** When first listed, 87 turbines were already being built, and
+127 were not. A year after the planned date, 89% of the 87 were running, but only 44% of the 127.
+
+**Conclusion: plan parts and crews by the construction stage, not only by the date.** If a turbine is already being built,
+allow for a delay. If it is not, commit with care.
 
 *The stage is a signal, not proof of the cause. The dates are the owners' plans, and EIA does not say why they moved.
 [Full report, tables and limits](reports/planned_projects.md).*

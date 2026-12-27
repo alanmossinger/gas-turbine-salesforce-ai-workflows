@@ -9,7 +9,7 @@ Source: EIA-860M, the monthly U.S. generator list, 2020-12 to 2026-11 (72 files)
 - **On the planned date:** 17% of all 214 turbines were running, or about 1 in 6.
 - **A year later:** 62% were running. For those already under construction it was 89%; for those not started, 44%.
 
-![When planned turbines started, by construction stage](figures/stage1_planned_start_dates.png)
+![What happened to the planned turbines: on time, late, still planned or canceled](figures/stage1_planned_start_dates.png)
 
 | Turbines | Number | Plants | On the first date | 3 months later | 6 months later | 12 months later |
 |---|---|---|---|---|---|---|
