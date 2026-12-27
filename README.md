@@ -72,16 +72,17 @@ Each result has a label that says what kind of evidence it is:
 
 ![Line chart: a year after the first planned date, 89% of gas turbines already under construction are running, against 44% of those where construction had not started](reports/figures/stage1_planned_start_dates.png)
 
-`PUBLIC-OBSERVED`. This chart follows 214 planned gas turbines across the U.S., using 72 monthly EIA lists up to November
-2026. It compares two groups: units already being built at the plant when first listed (87, of which 10 were already
-complete), and units whose construction had not started (127).
+`PUBLIC-OBSERVED`. When an owner plans a new gas turbine, how far can you trust the date? This chart follows 214 planned
+turbines across the U.S., using 72 monthly EIA lists up to November 2026. Each line is one group, by its stage when first
+listed: **blue** was already being built at the plant (87 turbines, of which 10 were already complete), and **orange** had
+not started construction (127). The height of a line is the share of its group that is running.
 
-- **Most miss the first planned date.** Only 25% of the units under construction were running by then, and 11% of the
-  others.
-- **A year later, the stage makes the difference.** 89% of the units under construction were running, against 44% of the
-  others.
-- **Not started means uncertain, not only late.** 35% of that group were canceled or postponed, against 6% of the units
-  under construction.
+- **Left side: most miss the first planned date.** Only 22 of the 87 blue turbines were running by then (25%), and 14 of
+  the 127 orange ones (11%).
+- **Right side: a year later, the stage makes the difference.** 77 of the 87 blue turbines were running (89%), against 56
+  of the 127 orange ones (44%).
+- **Not started means uncertain, not only late.** 35% of the orange group were canceled or postponed, against 6% of the
+  blue group.
 
 **Conclusion: plan parts and crews by the construction stage, not only by the date.** Under construction, allow for a
 delay. Not started, commit with care.
