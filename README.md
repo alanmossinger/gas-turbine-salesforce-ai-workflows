@@ -75,6 +75,10 @@ Each result has a label that says what kind of evidence it is:
 `PUBLIC-OBSERVED`. 72 monthly EIA lists, up to November 2026, show what happened to 214 planned U.S. gas turbines. Only
 **17% were running by their first planned date, and 62% a year later.** The construction stage separates two cases.
 
+**What "under construction" means:** the generating unit is being built at the plant, as its owner reports to EIA. It is
+not the turbine being made in a factory, and EIA does not say if the turbine was ordered or delivered. Of the 87 units in
+this group, 10 had finished construction but were not yet in commercial operation.
+
 **How to read the chart**
 
 - **Left side, who was on time:** 25% of the turbines under construction (22 of 87) were running by the first planned

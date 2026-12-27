@@ -186,6 +186,7 @@ def write_report(
     _, building, waiting = groups.values()
     dropped = waiting[waiting["outcome"] == "canceled or postponed"]
     lost = len(dropped) / len(waiting)
+    complete = building["first_stage"].str.startswith("(TS)").sum()
     far = [
         share_started(g[g["first_plan"] - g["first_listed"] > HORIZON])[HORIZON]
         for g in (building, waiting)
@@ -221,6 +222,15 @@ def write_report(
             f"{ended.get('still planned', 0)} are still planned, and "
             f"{ended.get('outcome unknown', 0)} left the list without a known outcome. "
             "Every one that did not start counts as not running."
+        ),
+        "",
+        (
+            "**What under construction means:** the generating unit is being built at the "
+            "plant, as its owner reports to EIA. It is not the turbine being made in a "
+            "factory, and EIA does not say if the turbine was ordered or delivered. Each "
+            "unit has its own status, so one plant can have units in both groups. Of the "
+            f"{len(building)} units in this group, {complete} had finished construction "
+            "but were not yet in commercial operation."
         ),
         "",
         f"What had happened to them by {pd.Period(LAST_MONTH):%B %Y}:",

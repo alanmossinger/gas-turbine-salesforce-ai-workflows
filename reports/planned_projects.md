@@ -16,6 +16,8 @@ Source: EIA-860M, the monthly U.S. generator list, 2020-12 to 2026-11 (72 files)
 
 The table covers 214 turbines whose first planned date was at least 12 months before the last file. Of these, 151 started, 49 were canceled or postponed, 10 are still planned, and 4 left the list without a known outcome. Every one that did not start counts as not running.
 
+**What under construction means:** the generating unit is being built at the plant, as its owner reports to EIA. It is not the turbine being made in a factory, and EIA does not say if the turbine was ordered or delivered. Each unit has its own status, so one plant can have units in both groups. Of the 87 units in this group, 10 had finished construction but were not yet in commercial operation.
+
 What had happened to them by November 2026:
 
 | What happened | Construction not started | Under construction |
