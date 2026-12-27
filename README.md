@@ -68,10 +68,22 @@ Each result has a label that says what kind of evidence it is:
 | Dashboard | **6** projects, 2 blocked, 3 open tasks | `LIVE-PRACTICE-ORG`, `SIMULATED` projects | 26 Dec 2026 | [Workflow](docs/late_part_workflow.md#the-dashboard) |
 | Conflicts in public data | **84 of 206** generators; 71 held back | `PUBLIC-OBSERVED` | EPA 2023 and EIA 2024. Florida generators found in both | [Ledger](reports/evidence_ledger.csv) |
 
-> **Why dates matter: public data.** `PUBLIC-OBSERVED`. 72 monthly EIA lists, up to November 2026, show 214 planned
-> U.S. gas turbines for at least a year after their first planned date. **17% were running by that month, and 62% a
-> year later.** This is the owner's plan, not a manufacturer's delivery date, and EIA does not say why a date moved.
-> [Full report, chart and limits](reports/planned_projects.md).
+### Why dates matter: look at the construction stage
+
+![Line chart: a year after the first planned date, 89% of gas turbines already under construction are running, against 44% of those where construction had not started](reports/figures/stage1_planned_start_dates.png)
+
+`PUBLIC-OBSERVED`. 72 monthly EIA lists, up to November 2026, show what happened to 214 planned U.S. gas turbines. Only
+**17% were running by their first planned date, and 62% a year later.** The construction stage separates two cases:
+
+| Stage when first listed | On the planned date | A year later | What it means for planning |
+|---|---|---|---|
+| **Already under construction** (87) | 25% | **89%** | Usually late, but it usually gets built. Allow for some months of delay |
+| **Construction not started** (127) | 11% | **44%** | The project itself is uncertain: 35% were canceled or postponed. Commit parts and crews with care |
+
+**In short: plan parts and crews by the construction stage, not only by the date.** The stage is a signal, not proof of
+the cause: projects that had not started also tended to have dates further away. The dates are the owner's plan, not a
+manufacturer's delivery date, and EIA does not say why a date moved.
+[Full report and limits](reports/planned_projects.md).
 
 ## 4. Enterprise architecture
 
