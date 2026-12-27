@@ -73,66 +73,97 @@ def start_counts(due: pd.DataFrame) -> dict[str, int]:
 
 
 def draw_starts(groups: dict[str, pd.DataFrame]) -> Figure:
-    """Share running after the first planned date, one labeled line per stage."""
+    """Cumulative starts at four reported milestones, by initial construction stage."""
     rows = {
-        "Already being built": groups["Under construction when first listed"],
-        "Not being built yet": groups["Construction not started"],
+        "Construction started or completed": groups[
+            "Under construction when first listed"
+        ],
+        "Construction not started": groups["Construction not started"],
     }
     total = sum(len(due) for due in rows.values())
     fig, ax = new_figure(
-        "Turbines already being built usually start within a year; "
-        "those not being built often do not",
-        f"Did {total} planned U.S. gas turbines start by the first date their owners gave?",
+        "Few turbines start on time—even after construction begins",
+        f"Share that had started by each milestone | {total} planned U.S. gas turbines",
         size=(9, 5.2),
     )
-
-    def write(
-        text: str, at: tuple[float, float], move: tuple[int, int], **style
-    ) -> None:
-        """Text next to a point, moved by some points, on a white background."""
-        box = {"facecolor": "white", "edgecolor": "none", "pad": 1}
-        ax.annotate(text, at, move, textcoords="offset points", bbox=box, **style)
-
-    for (name, due), color in zip(rows.items(), (BLUE, ORANGE), strict=True):
+    fig.set_layout_engine(None)
+    ax.set_position([0.10, 0.17, 0.87, 0.54])
+    fig.text(
+        0.02,
+        0.82,
+        "Construction stage at first EIA listing:",
+        color="#666666",
+        fontsize=10,
+    )
+    for (name, due), color, marker in zip(
+        rows.items(), (BLUE, ORANGE), ("o", "s"), strict=True
+    ):
         share, size = share_started(due) * 100, len(due)
-        on_time, later, never = start_counts(due).values()
-        ax.plot(share.index, share, color=color, linewidth=3.5)
-        ax.plot([0, HORIZON], share[[0, HORIZON]], "o", color=color, markersize=9)
-        start, end = (0, share[0]), (HORIZON, share[HORIZON])
-        left = {"ha": "right", "va": "center"}
-        write(
-            f"{share[0]:.0f}% on time", start, (-11, 5), size=13, weight="bold", **left
+        on_time, later, _ = start_counts(due).values()
+        ax.plot(
+            SHOWN,
+            share[SHOWN],
+            color=color,
+            marker=marker,
+            markersize=7,
+            linewidth=2.8,
+            label=f"{name} (n={size})",
         )
-        write(f"{on_time} of {size} turbines", start, (-11, -10), size=10, **left)
-        above, below = (8, share[10]), (9, share[6])  # clear of the line
-        middle = {"ha": "center", "color": color, "weight": "bold"}
-        write(f"{name}: {size} turbines", above, (0, 9), size=13, va="bottom", **middle)
-        text = f"+{later / size:.0%} up to 1 year late ({later} turbines)"
-        write(text, below, (0, -10), size=10, ha="center", va="top")
-        big = {"size": 13, "weight": "bold", "va": "center"}
-        write(f"{share[HORIZON]:.0f}% running", end, (11, 13), **big)
-        write(
-            f"{on_time + later} of {size} turbines", end, (11, -2), size=10, va="center"
-        )
-        text = f"{never / size:.0%} not running ({never})"
-        write(text, end, (11, -16), size=10, va="center")
+        for k in SHOWN:
+            count = on_time if k == 0 else on_time + later
+            label = f"{share[k]:.0f}%"
+            if k in (0, HORIZON):
+                label += f" ({count}/{size})"
+            above = marker == "o"
+            offset = (-9, 0) if k == 0 else (0, 8 if above else -8)
+            ax.annotate(
+                label,
+                (k, share[k]),
+                offset,
+                textcoords="offset points",
+                ha="right" if k == 0 else "center",
+                va="center" if k == 0 else ("bottom" if above else "top"),
+                color="#191919",
+                fontsize=11 if k in (0, HORIZON) else 10,
+                fontweight="bold" if k in (0, HORIZON) else "normal",
+            )
+    fig.legend(
+        loc="upper left",
+        bbox_to_anchor=(0.02, 0.795),
+        ncols=2,
+        frameon=False,
+        fontsize=10,
+        handlelength=2.5,
+        columnspacing=1.8,
+        borderaxespad=0,
+    )
     ax.set(
-        ylabel="Turbines running (%)",
-        xlim=(-3.4, HORIZON + 3.6),
+        ylabel="Share started (%)",
+        xlim=(-3.0, HORIZON + 1.4),
         ylim=(0, 105),
-        yticks=(0, 50, 100),
+        yticks=(0, 25, 50, 75, 100),
     )
     ax.set_xticks(
-        [0, 6, HORIZON], ["First planned\ndate", "6 months\nlater", "1 year\nlater"]
+        [0, 3, 6, HORIZON],
+        ["First planned date", "3 months later", "6 months later", "12 months later"],
     )
     ax.grid(visible=False, axis="x")
     ax.spines["left"].set_visible(False)
     ax.tick_params(length=0)
-    ax.set_xlabel(
-        "Stage when first listed by EIA. Not running includes canceled projects. "
-        "Shares are rounded. Source: EIA-860M.",
+    months = pd.period_range(FIRST_MONTH, LAST_MONTH, freq="M")
+    fig.text(
+        0.02,
+        0.075,
+        f"Source: EIA-860M | {months[0].strftime('%b %Y')}–{months[-1].strftime('%b %Y')} | {len(months)} monthly files",
         fontsize=9,
-        labelpad=8,
+        color="#666666",
+    )
+    fig.text(
+        0.02,
+        0.035,
+        "At least 12 months of follow-up; canceled or postponed units count as not started.",
+        fontsize=9,
+        color="#666666",
     )
     return fig
 
