@@ -99,20 +99,73 @@ line means proposed.**
 
 ### A. Enterprise architecture: the proposed target
 
-<img src="docs/images/architecture_a_target.png" width="840" alt="SAP, OnePM, a global event calendar and finance would connect through an integration layer to Salesforce, which holds the shared master data. Only the simulated ERP is connected today. Salesforce feeds Flows, AI agents and dashboards.">
+```mermaid
+flowchart TB
+  accTitle: Enterprise architecture, proposed target
+  accDescr: SAP, OnePM, a global event calendar and finance would connect through an integration layer to Salesforce, which holds the shared master data. Only the simulated ERP is connected today. Salesforce feeds Flows, AI agents and dashboards.
+  SAP["<b>SAP</b><br/>materials, orders, costs<br/>(proposed)"]
+  PM["<b>OnePM</b><br/>project execution<br/>(proposed)"]
+  CAL["<b>Global Event Calendar</b><br/>resources<br/>(proposed)"]
+  FIN["<b>Finance</b><br/>financial performance<br/>(proposed)"]
+  ERP["<b>Simulated ERP</b><br/>arrival dates of parts<br/>(implemented)"]
+  INT["<b>Integration</b><br/>checks, ID mapping, safe retries"]
+  SF["<b>Salesforce: enterprise master data</b><br/>customers, installed base,<br/>opportunities, projects<br/>enterprise IDs, ownership, quality"]
+  AUTO["<b>Salesforce Flow</b><br/>known rules"]
+  AI["<b>Python AI agents</b><br/>research and recommend"]
+  BI["<b>Reports and dashboards</b><br/>monitor and decide"]
+  VAL["<b>Target business value</b><br/>better execution, visibility, fewer delays"]
+  SAP <-.-> INT
+  PM <-.-> INT
+  CAL <-.-> INT
+  FIN <-.-> INT
+  ERP --> INT
+  INT --> SF
+  SF --> AUTO
+  SF -.-> AI
+  SF --> BI
+  AUTO -.-> VAL
+  AI -.-> VAL
+  BI -.-> VAL
+  classDef proposed fill:#f9fafb,stroke:#6b7280,stroke-dasharray:5 5,color:#111827
+  classDef code fill:#e5e7eb,stroke:#4b5563,color:#111827
+  classDef salesforce fill:#dbeafe,stroke:#1d4ed8,color:#111827
+  classDef ai fill:#ffedd5,stroke:#c2410c,color:#111827
+  class SAP,PM,CAL,FIN,VAL proposed
+  class ERP,INT code
+  class SF,AUTO,BI salesforce
+  class AI ai
+```
 
 *No real SAP, OnePM, calendar or finance system is connected. The AI agent exists, but it researches public data; its
-link to Salesforce data is proposed. [Diagram source](docs/images/architecture_a_target.mmd).*
+link to Salesforce data is proposed. [Image](docs/images/architecture_a_target.png).*
 
 Salesforce holds the shared identity of each customer, turbine, opportunity and project. Orders, costs and detailed
 schedules stay in the systems that own them.
 
 ### B. Master data management: implemented in the practice org
 
-<img src="docs/images/architecture_b_master_data.png" width="560" alt="Public EIA and EPA data is checked and compared. Records that agree go to Salesforce as new records. Conflicts go through rules, an AI agent and a person. Unresolved ones are held back. Existing Salesforce values are never overwritten.">
+```mermaid
+flowchart TB
+  accTitle: Master data management, implemented in the practice org
+  accDescr: Public EIA and EPA data is checked and compared. Records that agree go to Salesforce as new records. Conflicts go through rules, an AI agent and a person. Unresolved ones are held back. Existing Salesforce values are never overwritten.
+  SOURCES["Public EIA and EPA data"] --> CHECK["Check and compare"]
+  CHECK -->|"agree and complete"| READY["Settled new records"]
+  CHECK -->|"conflict or missing value"| REVIEW["Rules and AI agent propose,<br/>a data steward decides"]
+  REVIEW -->|"approved"| READY
+  REVIEW -->|"unresolved"| HOLD["Held back"]
+  READY -->|"add only, never overwrite"| SF["<b>Salesforce master data</b>"]
+  SF --> IDS["Enterprise ID, linked to<br/>each system's own ID"]
+  SF -->|"public value differs later"| PROPOSAL["Difference is reported,<br/>the steward decides"]
+  classDef code fill:#e5e7eb,stroke:#4b5563,color:#111827
+  classDef salesforce fill:#dbeafe,stroke:#1d4ed8,color:#111827
+  classDef person fill:#dcfce7,stroke:#15803d,color:#111827
+  class SOURCES,CHECK,READY,HOLD code
+  class SF,IDS salesforce
+  class REVIEW,PROPOSAL person
+```
 
 *The decision is made on a review page outside Salesforce. Approval inside Salesforce is planned.
-[Diagram source](docs/images/architecture_b_master_data.mmd).*
+[Image](docs/images/architecture_b_master_data.png).*
 
 | ID | Example | Issued by | Used for |
 |---|---|---|---|
@@ -137,9 +190,26 @@ The data steward owns the name, capacity and start year. The load fills them in 
 
 ### C. Installation readiness: implemented with a simulated ERP
 
-<img src="docs/images/architecture_c_readiness.png" width="640" alt="The simulated ERP sends a late date. The Python integration checks it and updates a Project Requirement in Salesforce. The first Flow sets the readiness. The second Flow opens or closes one task. The dashboard shows the result.">
+```mermaid
+flowchart TB
+  accTitle: Installation readiness, implemented with a simulated ERP
+  accDescr: The simulated ERP sends a late date. The Python integration checks it and updates a Project Requirement in Salesforce. The first Flow sets the readiness. The second Flow opens or closes one task. The dashboard shows the result.
+  ERP["Simulated ERP:<br/>a part arrives later"] --> API["Python integration:<br/>check, map, replay safely"]
+  API --> REQ["Project Requirement:<br/>new arrival date"]
+  REQ --> FLOW["<b>Flow 1: set the readiness</b>"]
+  FLOW -->|"blocked or at risk"| TASK["Flow 2: one open task<br/>for the project's owner"]
+  FLOW -->|"no longer blocked or at risk"| CLOSE["Flow 2: close the task"]
+  CLOSE --> CONFIRM["A person confirms<br/>that it is ready"]
+  FLOW --> DASH["Dashboard: readiness,<br/>late parts, open tasks"]
+  classDef code fill:#e5e7eb,stroke:#4b5563,color:#111827
+  classDef salesforce fill:#dbeafe,stroke:#1d4ed8,color:#111827
+  classDef person fill:#dcfce7,stroke:#15803d,color:#111827
+  class ERP,API code
+  class REQ,FLOW,TASK,CLOSE,DASH salesforce
+  class CONFIRM person
+```
 
-*Implemented in the practice org. Every order and project is invented. [Diagram source](docs/images/architecture_c_readiness.mmd).*
+*Implemented in the practice org. Every order and project is invented. [Image](docs/images/architecture_c_readiness.png).*
 
 **Example:** the target date is 1 June 2027. One part moves from 10 May to 21 June, so the project is blocked and 20 days
 late.
@@ -150,10 +220,30 @@ late.
 
 ### D. Responsible AI: implemented for public data
 
-<img src="docs/images/architecture_d_ai_agent.png" width="440" alt="Rules answer known conflicts. The AI agent researches the rest. Code checks its evidence. A person reviews every answer. Only approved answers prepare Salesforce records, and unclear ones are held back.">
+```mermaid
+flowchart TB
+  accTitle: Responsible AI, implemented for public data
+  accDescr: Rules answer known conflicts. The AI agent researches the rest. Code checks its evidence. A person reviews every answer. Only approved answers prepare Salesforce records, and unclear ones are held back.
+  CASE["Two sources disagree"] --> RULES["Fixed rules"]
+  RULES -->|"known pattern"| REVIEW["<b>A person decides</b>"]
+  RULES -->|"unresolved"| AGENT["<b>Python AI agent</b><br/>searches documents,<br/>collects evidence"]
+  AGENT --> VERIFY["Code checks quotes<br/>and calculations"]
+  VERIFY --> REVIEW
+  REVIEW -->|"approved or corrected"| GOLD["Prepared as a new record"]
+  REVIEW -->|"not enough evidence"| HOLD["Held back"]
+  GOLD --> SF["Salesforce master data:<br/>controlled load only"]
+  classDef code fill:#e5e7eb,stroke:#4b5563,color:#111827
+  classDef salesforce fill:#dbeafe,stroke:#1d4ed8,color:#111827
+  classDef ai fill:#ffedd5,stroke:#c2410c,color:#111827
+  classDef person fill:#dcfce7,stroke:#15803d,color:#111827
+  class CASE,RULES,VERIFY,GOLD,HOLD code
+  class AGENT ai
+  class REVIEW person
+  class SF salesforce
+```
 
 *Implemented in Python. It is not Agentforce, Salesforce's own agent product.
-[Diagram source](docs/images/architecture_d_ai_agent.mmd).*
+[Image](docs/images/architecture_d_ai_agent.png).*
 
 ## 5. Working Salesforce application
 
