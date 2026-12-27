@@ -16,6 +16,19 @@ Source: EIA-860M, the monthly U.S. generator list, 2020-12 to 2026-11 (72 files)
 
 The table covers 214 turbines whose first planned date was at least 12 months before the last file. Of these, 151 started, 49 were canceled or postponed, 10 are still planned, and 4 left the list without a known outcome. Every one that did not start counts as not running.
 
+What had happened to them by November 2026:
+
+| What happened | Construction not started | Under construction |
+|---|---|---|
+| Running within a year of the planned date | 56 (44%) | 77 (89%) |
+| Running, but more than a year late | 16 (13%) | 2 (2%) |
+| Canceled or postponed | 44 (35%) | 5 (6%) |
+| Still planned | 7 (6%) | 3 (3%) |
+| Left the list, outcome unknown | 4 (3%) | 0 (0%) |
+| **Total** | **127** | **87** |
+
+Shares are rounded, so they may not add up to exactly 100%. EIA puts canceled and postponed projects on one list, so some may still come back. The 44 canceled or postponed turbines whose construction had not started are at 18 plants, so a few project decisions can move this share.
+
 **What it means for planning:** look at the stage, not only the date. A turbine under construction usually comes months late. Of the turbines whose construction had not started, 35% were canceled or postponed.
 
 Part of the gap comes from time: early projects also have dates further away. Among turbines planned more than 12 months ahead, 67% of those under construction ran a year after the date, against 36% of the others. The groups are then small, so read this as a direction.

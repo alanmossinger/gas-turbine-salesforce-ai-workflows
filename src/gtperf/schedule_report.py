@@ -136,6 +136,37 @@ def share_table(groups: dict[str, pd.DataFrame]) -> list[str]:
     return lines
 
 
+def what_happened(due: pd.DataFrame) -> dict[str, int]:
+    """Number of turbines by outcome. Each turbine is counted once."""
+    late = due["started"] - due["first_plan"]
+    ended = due["outcome"].value_counts()
+    return {
+        "Running within a year of the planned date": int((late <= HORIZON).sum()),
+        "Running, but more than a year late": int((late > HORIZON).sum()),
+        "Canceled or postponed": int(ended.get("canceled or postponed", 0)),
+        "Still planned": int(ended.get("still planned", 0)),
+        "Left the list, outcome unknown": int(ended.get("outcome unknown", 0)),
+    }
+
+
+def outcome_table(waiting: pd.DataFrame, building: pd.DataFrame) -> list[str]:
+    """Markdown rows: what happened to the turbines of each stage."""
+    groups = (waiting, building)
+    lines = [
+        "| What happened | Construction not started | Under construction |",
+        "|---|---|---|",
+    ]
+    counts = [what_happened(due) for due in groups]
+    for name in counts[0]:
+        cells = " | ".join(
+            f"{count[name]} ({count[name] / len(due):.0%})"
+            for count, due in zip(counts, groups, strict=True)
+        )
+        lines.append(f"| {name} | {cells} |")
+    lines.append(f"| **Total** | **{len(waiting)}** | **{len(building)}** |")
+    return lines
+
+
 def write_report(
     turbines: pd.DataFrame, planned: pd.DataFrame, outcomes: pd.DataFrame
 ) -> str:
@@ -153,7 +184,8 @@ def write_report(
     biggest = now.groupby("plant_name").size().sort_values().tail(1)
     ended = due["outcome"].value_counts()
     _, building, waiting = groups.values()
-    lost = (waiting["outcome"] == "canceled or postponed").mean()
+    dropped = waiting[waiting["outcome"] == "canceled or postponed"]
+    lost = len(dropped) / len(waiting)
     far = [
         share_started(g[g["first_plan"] - g["first_listed"] > HORIZON])[HORIZON]
         for g in (building, waiting)
@@ -189,6 +221,18 @@ def write_report(
             f"{ended.get('still planned', 0)} are still planned, and "
             f"{ended.get('outcome unknown', 0)} left the list without a known outcome. "
             "Every one that did not start counts as not running."
+        ),
+        "",
+        f"What had happened to them by {pd.Period(LAST_MONTH):%B %Y}:",
+        "",
+        *outcome_table(waiting, building),
+        "",
+        (
+            "Shares are rounded, so they may not add up to exactly 100%. EIA puts canceled "
+            "and postponed projects on one list, so some may still come back. The "
+            f"{len(dropped)} canceled or postponed turbines whose construction had not "
+            f"started are at {dropped['plant_id'].nunique()} plants, so a few project "
+            "decisions can move this share."
         ),
         "",
         (
