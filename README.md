@@ -23,6 +23,9 @@ practice org and a simulated ERP. **Three capabilities work today:**
 | **A late part becomes an action** | The ERP reports a new date. Salesforce blocks the project, gives its owner one task and updates a dashboard |
 | **AI proposes, a person decides** | An AI agent researches conflicts between two public sources. It cannot approve an answer or change a record |
 
+**Results so far:** 135 public generators are in Salesforce with every value checked, 12 of 12 bad records were refused, and
+10 late-part cases passed with simulated orders. [All results](reports/key_results.md).
+
 Each step was designed, approved, tested and written down, with more than 300 automated tests, 7
 [decision records](docs/decisions) and [the known problems](docs/current_state.md#known-problems).
 
@@ -55,18 +58,14 @@ Each result has a label that says what kind of evidence it is:
 - `MOCK-TESTED`: tested against a stand-in, not the real system
 - `PLANNED`: proposed, not built
 
-| Result | Value | Evidence | Date and scope | Source |
-|---|---|---|---|---|
-| Public records in Salesforce | **135** generators and **16** operators; every value matched when read back | `LIVE-PRACTICE-ORG` | 26 Dec 2026. Florida; operators are not customers | [Check](reports/crm_check.csv) |
-| Enterprise IDs | **195**, none empty or repeated | `LIVE-PRACTICE-ORG` | 25 Dec 2026. 151 public records and 44 samples that came with the org | [Log](reports/stage_02_salesforce.md) |
-| Links to EIA and EPA numbers | **177** added; a second run added 0 | `LIVE-PRACTICE-ORG` | 25 Dec 2026. Exact matches only | [Log](reports/stage_02_salesforce.md) |
-| Loading the data again | **0** records added; a correction stayed | `LIVE-PRACTICE-ORG` | 25 Dec 2026. 135 generators, 1 corrected on purpose | [Checks](reports/stage_02_checks.csv) |
-| Data quality rules | **12 of 12** bad records refused; 5 of 5 correct ones accepted, then undone | `LIVE-PRACTICE-ORG` | 25 Dec 2026. Tried on purpose | [Checks](reports/stage_02_checks.csv) |
-| Late part workflow | **10** cases passed with **2** Salesforce Flows | `LIVE-PRACTICE-ORG`, `SIMULATED` orders | 25 and 26 Dec 2026. Late, repeated, old and unknown messages | [Cases](docs/late_part_workflow.md#how-it-is-proven) |
-| Broken connection | **1** case passed | `MOCK-TESTED` | 26 Dec 2026. Not tried in the org | [Cases](docs/late_part_workflow.md#how-it-is-proven) |
-| From the ERP's change to a blocked project | **0.8 s** median, 1.3 s slowest | `LIVE-PRACTICE-ORG`, `SIMULATED` orders | 26 Dec 2026. 20 repeats, once the integration has started; not a production speed | [Every repeat](reports/late_part_timing.csv) |
-| Dashboard | **6** projects, 2 blocked, 3 open tasks | `LIVE-PRACTICE-ORG`, `SIMULATED` projects | 26 Dec 2026 | [Workflow](docs/late_part_workflow.md#the-dashboard) |
-| Conflicts in public data | **84 of 206** generators; 71 held back | `PUBLIC-OBSERVED` | EPA 2023 and EIA 2024. Florida generators found in both | [Ledger](reports/evidence_ledger.csv) |
+| What was tested | Result | Evidence |
+|---|---|---|
+| **Trusted records** | 135 generators and 16 operators in Salesforce, and every value matched when read back | `LIVE-PRACTICE-ORG` |
+| **Protected data** | 12 of 12 bad records refused. Loading again added nothing and kept a correction | `LIVE-PRACTICE-ORG` |
+| **Late part workflow** | 10 cases passed. The project is blocked about 0.8 s after the ERP's change (not a production speed) | `LIVE-PRACTICE-ORG`, `SIMULATED` orders |
+| **Conflicts in public data** | 84 of 206 generators differ between EPA and EIA; 71 are held back until they are settled | `PUBLIC-OBSERVED` |
+
+[All results, with dates, scope and sources](reports/key_results.md).
 
 ### Why dates matter: look at the construction stage
 
