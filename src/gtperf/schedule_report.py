@@ -83,7 +83,7 @@ def draw_starts(groups: dict[str, pd.DataFrame]) -> Figure:
     total = sum(len(due) for due in rows.values())
     fig, ax = new_figure(
         "Few turbines start on time—even after construction begins",
-        f"Share that had started by each milestone | {total} planned U.S. gas turbines",
+        f"Share entering operation by each milestone | {total} planned U.S. gas turbines",
         size=(9, 5.2),
     )
     fig.set_layout_engine(None)
@@ -112,8 +112,10 @@ def draw_starts(groups: dict[str, pd.DataFrame]) -> Figure:
         for k in SHOWN:
             count = on_time if k == 0 else on_time + later
             label = f"{share[k]:.0f}%"
-            if k in (0, HORIZON):
+            if k == 0:
                 label += f" ({count}/{size})"
+            elif k == HORIZON:
+                label += f" operating\n({count}/{size})"
             above = marker == "o"
             offset = (-9, 0) if k == 0 else (0, 8 if above else -8)
             ax.annotate(
@@ -138,14 +140,14 @@ def draw_starts(groups: dict[str, pd.DataFrame]) -> Figure:
         borderaxespad=0,
     )
     ax.set(
-        ylabel="Share started (%)",
+        ylabel="Share entering operation (%)",
         xlim=(-3.0, HORIZON + 1.4),
         ylim=(0, 105),
         yticks=(0, 25, 50, 75, 100),
     )
     ax.set_xticks(
         [0, 3, 6, HORIZON],
-        ["First planned date", "3 months later", "6 months later", "12 months later"],
+        ["First planned date", "3 months later", "6 months later", "1 year later"],
     )
     ax.grid(visible=False, axis="x")
     ax.spines["left"].set_visible(False)
