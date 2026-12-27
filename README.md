@@ -72,47 +72,22 @@ Each result has a label that says what kind of evidence it is:
 
 ![Line chart: a year after the first planned date, 89% of gas turbines already under construction are running, against 44% of those where construction had not started](reports/figures/stage1_planned_start_dates.png)
 
-`PUBLIC-OBSERVED`. 72 monthly EIA lists, up to November 2026, show what happened to 214 planned U.S. gas turbines. Only
-**17% were running by their first planned date, and 62% a year later.** The construction stage separates two cases.
+`PUBLIC-OBSERVED`. This chart follows 214 planned gas turbines across the U.S., using 72 monthly EIA lists up to November
+2026. It compares two groups: units already being built at the plant when first listed (87, of which 10 were already
+complete), and units whose construction had not started (127).
 
-**What "under construction" means:** the generating unit is being built at the plant, as its owner reports to EIA. It is
-not the turbine being made in a factory, and EIA does not say if the turbine was ordered or delivered. Of the 87 units in
-this group, 10 had finished construction but were not yet in commercial operation.
+- **Most miss the first planned date.** Only 25% of the units under construction were running by then, and 11% of the
+  others.
+- **A year later, the stage makes the difference.** 89% of the units under construction were running, against 44% of the
+  others.
+- **Not started means uncertain, not only late.** 35% of that group were canceled or postponed, against 6% of the units
+  under construction.
 
-**How to read the chart**
+**Conclusion: plan parts and crews by the construction stage, not only by the date.** Under construction, allow for a
+delay. Not started, commit with care.
 
-- **Left side, who was on time:** 25% of the turbines under construction (22 of 87) were running by the first planned
-  date, against 11% of those not started (14 of 127). Both are low: even with construction under way, 3 out of 4 missed
-  the date.
-- **Right side, who was running a year later:** most turbines under construction had caught up (89%), but fewer than half
-  of the others had (44%).
-
-Construction under way does not mean on time, but it usually means that the turbine gets built. A likely reason is that
-fewer steps are left that can go wrong, such as permits, financing or ordering equipment. That is an interpretation, not
-something the data shows.
-
-| Stage when first listed | On the planned date | A year later | What it means for planning |
-|---|---|---|---|
-| **Already under construction** (87) | 25% | **89%** | Usually late, but it usually gets built. Allow for some months of delay |
-| **Construction not started** (127) | 11% | **44%** | The project itself is uncertain: 35% were canceled or postponed. Commit parts and crews with care |
-
-What had happened to these turbines, from across the U.S., by November 2026:
-
-| What happened | Construction not started | Under construction |
-|---|---|---|
-| Running within a year of the planned date | 56 (44%) | 77 (89%) |
-| Running, but more than a year late | 16 (13%) | 2 (2%) |
-| Canceled or postponed | 44 (35%) | 5 (6%) |
-| Still planned | 7 (6%) | 3 (3%) |
-| Left the list, outcome unknown | 4 (3%) | 0 (0%) |
-| **Total** | **127** | **87** |
-
-EIA lists canceled and postponed projects together, so some may still come back. Shares are rounded.
-
-**In short: plan parts and crews by the construction stage, not only by the date.** The stage is a signal, not proof of
-the cause: projects that had not started also tended to have dates further away. The dates are the owner's plan, not a
-manufacturer's delivery date, and EIA does not say why a date moved.
-[Full report and limits](reports/planned_projects.md).
+*The stage is a signal, not proof of the cause. The dates are the owners' plans, and EIA does not say why they moved.
+[Full report, tables and limits](reports/planned_projects.md).*
 
 ## 4. Enterprise architecture
 
