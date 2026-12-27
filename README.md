@@ -28,7 +28,7 @@ Each step was designed, approved, tested and written down, with more than 300 au
 
 ![Salesforce dashboard with simulated data: 2 of 6 installations are blocked, by 26 and 5 days, and 3 tasks are open](reports/figures/salesforce_installation_readiness.png)
 
-*The dashboard in the practice org, 26 December 2026. Its projects, orders and dates are invented.
+*The dashboard in the practice org, 26 December 2026. Its projects, orders and dates are simulated records.
 [What it shows](#the-dashboard-for-managers).*
 
 ## 2. Business problems addressed
