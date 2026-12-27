@@ -73,7 +73,19 @@ Each result has a label that says what kind of evidence it is:
 ![Line chart: a year after the first planned date, 89% of gas turbines already under construction are running, against 44% of those where construction had not started](reports/figures/stage1_planned_start_dates.png)
 
 `PUBLIC-OBSERVED`. 72 monthly EIA lists, up to November 2026, show what happened to 214 planned U.S. gas turbines. Only
-**17% were running by their first planned date, and 62% a year later.** The construction stage separates two cases:
+**17% were running by their first planned date, and 62% a year later.** The construction stage separates two cases.
+
+**How to read the chart**
+
+- **Left side, who was on time:** 25% of the turbines under construction (22 of 87) were running by the first planned
+  date, against 11% of those not started (14 of 127). Both are low: even with construction under way, 3 out of 4 missed
+  the date.
+- **Right side, who was running a year later:** most turbines under construction had caught up (89%), but fewer than half
+  of the others had (44%).
+
+Construction under way does not mean on time, but it usually means that the turbine gets built. A likely reason is that
+fewer steps are left that can go wrong, such as permits, financing or ordering equipment. That is an interpretation, not
+something the data shows.
 
 | Stage when first listed | On the planned date | A year later | What it means for planning |
 |---|---|---|---|
