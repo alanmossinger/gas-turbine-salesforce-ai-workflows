@@ -69,17 +69,19 @@ Each result has a label that says what kind of evidence it is:
 
 ### Why dates matter: few turbines start on time
 
-![One bar for 214 planned gas turbines, split into 17% on time, 45% up to a year late, 8% over a year late, 7% still planned and 23% canceled or postponed](reports/figures/stage1_planned_start_dates.png)
+![Line chart of 214 planned gas turbines. Of 87 already being built, 25% were running on the planned date and 89% a year later. Of 127 not being built yet, 11% were running on the planned date and 44% a year later](reports/figures/stage1_planned_start_dates.png)
 
-`PUBLIC-OBSERVED`. The line stands for 214 planned gas turbines across the U.S., from 72 monthly EIA lists. It is split by
-what had happened to them by November 2026, compared with the first start date that their owners gave:
+`PUBLIC-OBSERVED`. The chart follows 214 planned gas turbines across the U.S., from 72 monthly EIA lists up to November
+2026. The blue line is the 87 turbines that were already being built when first listed. The orange line is the 127 that
+were not being built yet. The higher the line, the more of them are running.
 
-- **On time:** 36 turbines, about 1 in 6.
-- **Late:** 97 started up to a year late, and 18 later than that.
-- **Not started:** 49 were canceled or postponed, 10 are still planned, and 4 have an unknown outcome.
+- **Left, on the first planned date:** few are running. 22 of the 87 being built (25%), and 14 of the 127 not being built
+  yet (11%).
+- **Right, a year later:** most of the 87 are running (77, or 89%), but fewer than half of the 127 (56, or 44%).
+- **Why the orange line stays low:** 44 of those 127 turbines (35%) were canceled or postponed.
 
-**The construction stage tells you which dates to trust.** When first listed, 87 turbines were already being built, and
-127 were not. A year after the planned date, 89% of the 87 were running, but only 44% of the 127.
+**The construction stage shows which turbines are likely to be running within a year of the planned date.** It does not
+make the date itself reliable: even among those being built, 3 out of 4 started late or not at all.
 
 **Conclusion: plan parts and crews by the construction stage, not only by the date.** If a turbine is already being built,
 allow for a delay. If it is not, commit with care.

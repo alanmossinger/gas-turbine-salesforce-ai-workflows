@@ -11,7 +11,7 @@ from matplotlib.figure import Figure
 
 from gtperf.config import FIRST_MONTH, LAST_MONTH, MOVED_GENERATORS, REPORTS_DIR
 from gtperf.planned import KEY, load_outcomes, load_planned
-from gtperf.plots import BLUE, GRAY, TEXT, new_figure, save_figure
+from gtperf.plots import BLUE, ORANGE, new_figure, save_figure
 from gtperf.schedule import (
     HORIZON,
     TURBINES,
@@ -61,72 +61,78 @@ def backlog(planned: pd.DataFrame) -> pd.DataFrame:
     return table.reset_index()
 
 
-def what_happened(due: pd.DataFrame) -> dict[str, int]:
-    """Number of turbines by outcome. Each turbine is counted once."""
+def start_counts(due: pd.DataFrame) -> dict[str, int]:
+    """Turbines that started on time, up to a year late, or were not running by then."""
     late = due["started"] - due["first_plan"]
-    ended = due["outcome"].value_counts()
-    return {
-        "Running within a year of the planned date": int((late <= HORIZON).sum()),
-        "Running, but more than a year late": int((late > HORIZON).sum()),
-        "Canceled or postponed": int(ended.get("canceled or postponed", 0)),
-        "Still planned": int(ended.get("still planned", 0)),
-        "Left the list, outcome unknown": int(ended.get("outcome unknown", 0)),
-    }
-
-
-def split_parts(due: pd.DataFrame) -> dict[str, int]:
-    """What happened to the turbines, in five parts. Each turbine is in one part."""
-    on_time = int((due["started"] <= due["first_plan"]).sum())
-    in_a_year, later, dropped, planned, unknown = what_happened(due).values()
+    on_time, in_a_year = int((late <= 0).sum()), int((late <= HORIZON).sum())
     return {
         "On time": on_time,
         "Up to 1 year late": in_a_year - on_time,
-        "Over 1\nyear late": later,
-        "Still\nplanned*": planned + unknown,
-        "Canceled or\npostponed": dropped,
+        "Not running after 1 year": len(due) - in_a_year,
     }
 
 
-def draw_split(groups: dict[str, pd.DataFrame]) -> Figure:
-    """One line for all turbines, split by what happened to them."""
-    due, building, waiting = groups.values()
-    parts, total = split_parts(due), len(due)
-    on_time, *_, dropped = parts.values()
-    unknown = what_happened(due)["Left the list, outcome unknown"]
+def draw_starts(groups: dict[str, pd.DataFrame]) -> Figure:
+    """Share running after the first planned date, one labeled line per stage."""
+    rows = {
+        "Already being built": groups["Under construction when first listed"],
+        "Not being built yet": groups["Construction not started"],
+    }
+    total = sum(len(due) for due in rows.values())
     fig, ax = new_figure(
-        f"Only 1 in {total / on_time:.0f} planned gas turbines starts on time, "
-        f"and about 1 in {total / dropped:.0f} is canceled or "
-        "postponed",
-        f"What happened to {total} planned U.S. gas turbines by "
-        f"{pd.Period(LAST_MONTH):%B %Y}",
-        size=(9, 3.9),
+        "Turbines already being built usually start within a year; "
+        "those not being built often do not",
+        f"Did {total} planned U.S. gas turbines start by the first date their owners gave?",
+        size=(9, 5.2),
     )
-    left = 0.0
-    colors = (BLUE, "#7fb4ee", "#c5defa", "#e3e3e3", GRAY)  # started, then not started
-    for (name, count), color in zip(parts.items(), colors, strict=True):
-        width = 100 * count / total
-        middle, ink = left + width / 2, "white" if color == BLUE else TEXT
-        ax.barh(0, width, 0.6, left, color=color, edgecolor="white", linewidth=2)
-        style = {"ha": "center", "va": "center", "color": ink}
-        ax.text(middle, 0.06, f"{width:.0f}%", size=17, weight="bold", **style)
-        ax.text(middle, -0.16, f"{count}", size=10, **style)
-        ax.text(middle, 0.35, name, size=10, weight="bold", ha="center", va="bottom")
-        left += width
-    built, planned = (share_started(g)[HORIZON] for g in (building, waiting))
-    ax.text(
-        0,
-        -0.43,
-        "The construction stage matters. Running a year after the planned date:\n"
-        f"{built:.0%} of the {len(building)} turbines already being built, and "
-        f"{planned:.0%} of the {len(waiting)} not being built yet.",
-        va="top",
+
+    def write(
+        text: str, at: tuple[float, float], move: tuple[int, int], **style
+    ) -> None:
+        """Text next to a point, moved by some points, on a white background."""
+        box = {"facecolor": "white", "edgecolor": "none", "pad": 1}
+        ax.annotate(text, at, move, textcoords="offset points", bbox=box, **style)
+
+    for (name, due), color in zip(rows.items(), (BLUE, ORANGE), strict=True):
+        share, size = share_started(due) * 100, len(due)
+        on_time, later, never = start_counts(due).values()
+        ax.plot(share.index, share, color=color, linewidth=3.5)
+        ax.plot([0, HORIZON], share[[0, HORIZON]], "o", color=color, markersize=9)
+        start, end = (0, share[0]), (HORIZON, share[HORIZON])
+        left = {"ha": "right", "va": "center"}
+        write(
+            f"{share[0]:.0f}% on time", start, (-11, 5), size=13, weight="bold", **left
+        )
+        write(f"{on_time} of {size} turbines", start, (-11, -10), size=10, **left)
+        above, below = (8, share[10]), (9, share[6])  # clear of the line
+        middle = {"ha": "center", "color": color, "weight": "bold"}
+        write(f"{name}: {size} turbines", above, (0, 9), size=13, va="bottom", **middle)
+        text = f"+{later / size:.0%} up to 1 year late ({later} turbines)"
+        write(text, below, (0, -10), size=10, ha="center", va="top")
+        big = {"size": 13, "weight": "bold", "va": "center"}
+        write(f"{share[HORIZON]:.0f}% running", end, (11, 13), **big)
+        write(
+            f"{on_time + later} of {size} turbines", end, (11, -2), size=10, va="center"
+        )
+        text = f"{never / size:.0%} not running ({never})"
+        write(text, end, (11, -16), size=10, va="center")
+    ax.set(
+        ylabel="Turbines running (%)",
+        xlim=(-3.4, HORIZON + 3.6),
+        ylim=(0, 105),
+        yticks=(0, 50, 100),
     )
-    ax.set(xlim=(0, 100), ylim=(-0.8, 0.7), xticks=[], yticks=[])
-    ax.grid(visible=False)
-    ax.spines[:].set_visible(False)
+    ax.set_xticks(
+        [0, 6, HORIZON], ["First planned\ndate", "6 months\nlater", "1 year\nlater"]
+    )
+    ax.grid(visible=False, axis="x")
+    ax.spines["left"].set_visible(False)
+    ax.tick_params(length=0)
     ax.set_xlabel(
-        f"*Includes {unknown} turbines with an unknown outcome. Source: EIA-860M.",
+        "Stage when first listed by EIA. Not running includes canceled projects. "
+        "Shares are rounded. Source: EIA-860M.",
         fontsize=9,
+        labelpad=8,
     )
     return fig
 
@@ -145,6 +151,19 @@ def share_table(groups: dict[str, pd.DataFrame]) -> list[str]:
         cells = " | ".join(f"{share[k]:.0%}" for k in SHOWN)
         lines.append(f"| {name} | {len(due)} | {due['plant_id'].nunique()} | {cells} |")
     return lines
+
+
+def what_happened(due: pd.DataFrame) -> dict[str, int]:
+    """Number of turbines by outcome. Each turbine is counted once."""
+    late = due["started"] - due["first_plan"]
+    ended = due["outcome"].value_counts()
+    return {
+        "Running within a year of the planned date": int((late <= HORIZON).sum()),
+        "Running, but more than a year late": int((late > HORIZON).sum()),
+        "Canceled or postponed": int(ended.get("canceled or postponed", 0)),
+        "Still planned": int(ended.get("still planned", 0)),
+        "Left the list, outcome unknown": int(ended.get("outcome unknown", 0)),
+    }
 
 
 def outcome_table(waiting: pd.DataFrame, building: pd.DataFrame) -> list[str]:
@@ -215,7 +234,7 @@ def write_report(
         ),
         "",
         (
-            "![What happened to the planned turbines: on time, late, still planned or canceled]"
+            "![When planned turbines started, by construction stage]"
             "(figures/stage1_planned_start_dates.png)"
         ),
         "",
@@ -339,7 +358,7 @@ def save_report(text: str) -> Path:
 if __name__ == "__main__":
     turbines = load_turbines()
     due = due_turbines(turbines, int(turbines["last_listed"].max()))
-    figure = draw_split(split_by_stage(due))
+    figure = draw_starts(split_by_stage(due))
     print(f"saved {save_figure(figure, 'stage1_planned_start_dates')}")
     report = write_report(turbines, load_planned(), load_outcomes())
     print(f"saved {save_report(report)}")
