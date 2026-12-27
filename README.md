@@ -103,17 +103,17 @@ line means proposed.**
 flowchart TB
   accTitle: Enterprise architecture, proposed target
   accDescr: SAP, OnePM, a global event calendar and finance would connect through an integration layer to Salesforce, which holds the shared master data. Only the simulated ERP is connected today. Salesforce feeds Flows, AI agents and dashboards.
-  SAP["<b>SAP</b><br/>materials, orders, costs<br/>(proposed)"]
-  PM["<b>OnePM</b><br/>project execution<br/>(proposed)"]
-  CAL["<b>Global Event Calendar</b><br/>resources<br/>(proposed)"]
-  FIN["<b>Finance</b><br/>financial performance<br/>(proposed)"]
-  ERP["<b>Simulated ERP</b><br/>arrival dates of parts<br/>(implemented)"]
-  INT["<b>Integration</b><br/>checks, ID mapping, safe retries"]
-  SF["<b>Salesforce: enterprise master data</b><br/>customers, installed base,<br/>opportunities, projects<br/>enterprise IDs, ownership, quality"]
+  SAP["<b>SAP</b><br/>materials,<br/>orders, costs<br/>(proposed)"]
+  PM["<b>OnePM</b><br/>project<br/>execution<br/>(proposed)"]
+  CAL["<b>Global Event</b><br/><b>Calendar</b><br/>resources<br/>(proposed)"]
+  FIN["<b>Finance</b><br/>financial<br/>performance<br/>(proposed)"]
+  ERP["<b>Simulated ERP</b><br/>arrival dates<br/>of parts<br/>(implemented)"]
+  INT["<b>Integration</b><br/>checks,<br/>ID mapping,<br/>safe retries"]
+  SF["<b>Salesforce:</b><br/><b>enterprise</b><br/><b>master data</b><br/>customers,<br/>installed base,<br/>opportunities,<br/>projects<br/>enterprise IDs,<br/>ownership,<br/>quality"]
   AUTO["<b>Salesforce Flow</b><br/>known rules"]
-  AI["<b>Python AI agents</b><br/>research and recommend"]
-  BI["<b>Reports and dashboards</b><br/>monitor and decide"]
-  VAL["<b>Target business value</b><br/>better execution, visibility, fewer delays"]
+  AI["<b>Python AI</b><br/><b>agents</b><br/>research and<br/>recommend"]
+  BI["<b>Reports and</b><br/><b>dashboards</b><br/>monitor and<br/>decide"]
+  VAL["<b>Target</b><br/><b>business value</b><br/>better<br/>execution,<br/>visibility,<br/>fewer delays"]
   SAP <-.-> INT
   PM <-.-> INT
   CAL <-.-> INT
@@ -148,14 +148,14 @@ schedules stay in the systems that own them.
 flowchart TB
   accTitle: Master data management, implemented in the practice org
   accDescr: Public EIA and EPA data is checked and compared. Records that agree go to Salesforce as new records. Conflicts go through rules, an AI agent and a person. Unresolved ones are held back. Existing Salesforce values are never overwritten.
-  SOURCES["Public EIA and EPA data"] --> CHECK["Check and compare"]
-  CHECK -->|"agree and complete"| READY["Settled new records"]
-  CHECK -->|"conflict or missing value"| REVIEW["Rules and AI agent propose,<br/>a data steward decides"]
+  SOURCES["Public EIA<br/>and EPA data"] --> CHECK["Check and<br/>compare"]
+  CHECK -->|"agree and complete"| READY["Settled<br/>new records"]
+  CHECK -->|"conflict or missing value"| REVIEW["Rules and<br/>AI agent<br/>propose,<br/>a data steward<br/>decides"]
   REVIEW -->|"approved"| READY
   REVIEW -->|"unresolved"| HOLD["Held back"]
-  READY -->|"add only, never overwrite"| SF["<b>Salesforce master data</b>"]
-  SF --> IDS["Enterprise ID, linked to<br/>each system's own ID"]
-  SF -->|"public value differs later"| PROPOSAL["Difference is reported,<br/>the steward decides"]
+  READY -->|"add only, never overwrite"| SF["<b>Salesforce</b><br/><b>master data</b>"]
+  SF --> IDS["Enterprise ID,<br/>linked to each<br/>system's<br/>own ID"]
+  SF -->|"public value differs later"| PROPOSAL["Difference<br/>is reported,<br/>the steward<br/>decides"]
   classDef code fill:#e5e7eb,stroke:#4b5563,color:#111827
   classDef salesforce fill:#dbeafe,stroke:#1d4ed8,color:#111827
   classDef person fill:#dcfce7,stroke:#15803d,color:#111827
@@ -194,13 +194,13 @@ The data steward owns the name, capacity and start year. The load fills them in 
 flowchart TB
   accTitle: Installation readiness, implemented with a simulated ERP
   accDescr: The simulated ERP sends a late date. The Python integration checks it and updates a Project Requirement in Salesforce. The first Flow sets the readiness. The second Flow opens or closes one task. The dashboard shows the result.
-  ERP["Simulated ERP:<br/>a part arrives later"] --> API["Python integration:<br/>check, map, replay safely"]
-  API --> REQ["Project Requirement:<br/>new arrival date"]
-  REQ --> FLOW["<b>Flow 1: set the readiness</b>"]
-  FLOW -->|"blocked or at risk"| TASK["Flow 2: one open task<br/>for the project's owner"]
-  FLOW -->|"no longer blocked or at risk"| CLOSE["Flow 2: close the task"]
-  CLOSE --> CONFIRM["A person confirms<br/>that it is ready"]
-  FLOW --> DASH["Dashboard: readiness,<br/>late parts, open tasks"]
+  ERP["Simulated ERP:<br/>a part arrives<br/>later"] --> API["Python<br/>integration:<br/>check, map,<br/>replay safely"]
+  API --> REQ["Project<br/>Requirement:<br/>new arrival<br/>date"]
+  REQ --> FLOW["<b>Flow 1: set</b><br/><b>the readiness</b>"]
+  FLOW -->|"blocked or at risk"| TASK["Flow 2:<br/>one open task<br/>for the<br/>project's<br/>owner"]
+  FLOW -->|"no longer blocked or at risk"| CLOSE["Flow 2:<br/>close the task"]
+  CLOSE --> CONFIRM["A person<br/>confirms that<br/>it is ready"]
+  FLOW --> DASH["Dashboard:<br/>readiness,<br/>late parts,<br/>open tasks"]
   classDef code fill:#e5e7eb,stroke:#4b5563,color:#111827
   classDef salesforce fill:#dbeafe,stroke:#1d4ed8,color:#111827
   classDef person fill:#dcfce7,stroke:#15803d,color:#111827
@@ -224,14 +224,14 @@ late.
 flowchart TB
   accTitle: Responsible AI, implemented for public data
   accDescr: Rules answer known conflicts. The AI agent researches the rest. Code checks its evidence. A person reviews every answer. Only approved answers prepare Salesforce records, and unclear ones are held back.
-  CASE["Two sources disagree"] --> RULES["Fixed rules"]
-  RULES -->|"known pattern"| REVIEW["<b>A person decides</b>"]
-  RULES -->|"unresolved"| AGENT["<b>Python AI agent</b><br/>searches documents,<br/>collects evidence"]
-  AGENT --> VERIFY["Code checks quotes<br/>and calculations"]
+  CASE["Two sources<br/>disagree"] --> RULES["Fixed rules"]
+  RULES -->|"known pattern"| REVIEW["<b>A person</b><br/><b>decides</b>"]
+  RULES -->|"unresolved"| AGENT["<b>Python AI</b><br/><b>agent</b><br/>searches<br/>documents,<br/>collects<br/>evidence"]
+  AGENT --> VERIFY["Code checks<br/>quotes and<br/>calculations"]
   VERIFY --> REVIEW
-  REVIEW -->|"approved or corrected"| GOLD["Prepared as a new record"]
+  REVIEW -->|"approved or corrected"| GOLD["Prepared as<br/>a new record"]
   REVIEW -->|"not enough evidence"| HOLD["Held back"]
-  GOLD --> SF["Salesforce master data:<br/>controlled load only"]
+  GOLD --> SF["Salesforce<br/>master data:<br/>controlled<br/>load only"]
   classDef code fill:#e5e7eb,stroke:#4b5563,color:#111827
   classDef salesforce fill:#dbeafe,stroke:#1d4ed8,color:#111827
   classDef ai fill:#ffedd5,stroke:#c2410c,color:#111827
@@ -312,12 +312,12 @@ flowchart TB
   SRC["EPA and EIA<br/>206 generators"] --> CMP["Compare"]
   CMP -->|"89 conflicts"| RULES["Rules"]
   RULES -->|"16 known patterns"| QUEUE[("Review queue")]
-  RULES -->|"73 left open"| AGENT["AI agent<br/>18 researched so far"]
+  RULES -->|"73 left open"| AGENT["AI agent<br/>18 researched<br/>so far"]
   AGENT -->|"answer + evidence"| QUEUE
   QUEUE --> PERSON(["Person decides"])
   PERSON --> GOLD[("Golden record")]
   CMP -->|"122 agree"| GOLD
-  GOLD -->|"135 settled,<br/>new records only"| CRM["Salesforce practice org<br/>the master"]
+  GOLD -->|"135 settled,<br/>new records only"| CRM["Salesforce<br/>practice org<br/>the master"]
   classDef code fill:#e5e7eb,stroke:#4b5563,color:#111827
   classDef salesforce fill:#dbeafe,stroke:#1d4ed8,color:#111827
   classDef ai fill:#ffedd5,stroke:#c2410c,color:#111827
