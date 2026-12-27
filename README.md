@@ -80,6 +80,19 @@ Each result has a label that says what kind of evidence it is:
 | **Already under construction** (87) | 25% | **89%** | Usually late, but it usually gets built. Allow for some months of delay |
 | **Construction not started** (127) | 11% | **44%** | The project itself is uncertain: 35% were canceled or postponed. Commit parts and crews with care |
 
+What had happened to these turbines, from across the U.S., by November 2026:
+
+| What happened | Construction not started | Under construction |
+|---|---|---|
+| Running within a year of the planned date | 56 (44%) | 77 (89%) |
+| Running, but more than a year late | 16 (13%) | 2 (2%) |
+| Canceled or postponed | 44 (35%) | 5 (6%) |
+| Still planned | 7 (6%) | 3 (3%) |
+| Left the list, outcome unknown | 4 (3%) | 0 (0%) |
+| **Total** | **127** | **87** |
+
+EIA lists canceled and postponed projects together, so some may still come back. Shares are rounded.
+
 **In short: plan parts and crews by the construction stage, not only by the date.** The stage is a signal, not proof of
 the cause: projects that had not started also tended to have dates further away. The dates are the owner's plan, not a
 manufacturer's delivery date, and EIA does not say why a date moved.
