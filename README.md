@@ -83,8 +83,11 @@ were not being built yet. The higher the line, the more of them are running.
 **The construction stage shows which turbines are likely to be running within a year of the planned date.** It does not
 make the date itself reliable: even among those being built, 3 out of 4 started late or not at all.
 
-**Conclusion: plan parts and crews by the construction stage, not only by the date.** If a turbine is already being built,
-allow for a delay. If it is not, commit with care.
+**Conclusion: before ordering parts or booking crews, ask if the turbine is already being built.**
+
+- **If yes, go ahead, but do not count on the exact date.** Most start within a year of it, and few start on it.
+- **If no, wait until construction starts before spending much.** After a year, more than half were still not running, and
+  about 1 in 3 was canceled or postponed.
 
 *The stage is a signal, not proof of the cause. The dates are the owners' plans, and EIA does not say why they moved.
 [Full report, tables and limits](reports/planned_projects.md).*
