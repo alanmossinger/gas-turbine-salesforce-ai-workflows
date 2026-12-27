@@ -1,0 +1,34 @@
+flowchart TB
+  accTitle: Enterprise architecture, proposed target
+  accDescr: SAP, OnePM, a global event calendar and finance would connect through an integration layer to Salesforce, which holds the shared master data. Only the simulated ERP is connected today. Salesforce feeds Flows, AI agents and dashboards.
+  SAP["<b>SAP</b><br/>materials, orders, costs<br/>(proposed)"]
+  PM["<b>OnePM</b><br/>project execution<br/>(proposed)"]
+  CAL["<b>Global Event Calendar</b><br/>resources<br/>(proposed)"]
+  FIN["<b>Finance</b><br/>financial performance<br/>(proposed)"]
+  ERP["<b>Simulated ERP</b><br/>arrival dates of parts<br/>(implemented)"]
+  INT["<b>Integration</b><br/>checks, ID mapping, safe retries"]
+  SF["<b>Salesforce: enterprise master data</b><br/>customers, installed base,<br/>opportunities, projects<br/>enterprise IDs, ownership, quality"]
+  AUTO["<b>Salesforce Flow</b><br/>known rules"]
+  AI["<b>Python AI agents</b><br/>research and recommend"]
+  BI["<b>Reports and dashboards</b><br/>monitor and decide"]
+  VAL["<b>Target business value</b><br/>better execution, visibility, fewer delays"]
+  SAP <-.-> INT
+  PM <-.-> INT
+  CAL <-.-> INT
+  FIN <-.-> INT
+  ERP --> INT
+  INT --> SF
+  SF --> AUTO
+  SF -.-> AI
+  SF --> BI
+  AUTO -.-> VAL
+  AI -.-> VAL
+  BI -.-> VAL
+  classDef proposed fill:#f9fafb,stroke:#6b7280,stroke-dasharray:5 5,color:#111827
+  classDef code fill:#e5e7eb,stroke:#4b5563,color:#111827
+  classDef salesforce fill:#dbeafe,stroke:#1d4ed8,color:#111827
+  classDef ai fill:#ffedd5,stroke:#c2410c,color:#111827
+  class SAP,PM,CAL,FIN,VAL proposed
+  class ERP,INT code
+  class SF,AUTO,BI salesforce
+  class AI ai

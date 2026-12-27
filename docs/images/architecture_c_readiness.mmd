@@ -1,0 +1,16 @@
+flowchart TB
+  accTitle: Installation readiness, implemented with a simulated ERP
+  accDescr: The simulated ERP sends a late date. The Python integration checks it and updates a Project Requirement in Salesforce. The first Flow sets the readiness. The second Flow opens or closes one task. The dashboard shows the result.
+  ERP["Simulated ERP:<br/>a part arrives later"] --> API["Python integration:<br/>check, map, replay safely"]
+  API --> REQ["Project Requirement:<br/>new arrival date"]
+  REQ --> FLOW["<b>Flow 1: set the readiness</b>"]
+  FLOW -->|"blocked or at risk"| TASK["Flow 2: one open task<br/>for the project's owner"]
+  FLOW -->|"no longer blocked or at risk"| CLOSE["Flow 2: close the task"]
+  CLOSE --> CONFIRM["A person confirms<br/>that it is ready"]
+  FLOW --> DASH["Dashboard: readiness,<br/>late parts, open tasks"]
+  classDef code fill:#e5e7eb,stroke:#4b5563,color:#111827
+  classDef salesforce fill:#dbeafe,stroke:#1d4ed8,color:#111827
+  classDef person fill:#dcfce7,stroke:#15803d,color:#111827
+  class ERP,API code
+  class REQ,FLOW,TASK,CLOSE,DASH salesforce
+  class CONFIRM person
