@@ -74,7 +74,8 @@ def draw_curves(groups: dict[str, pd.DataFrame]) -> Figure:
         f"construction had started, {waiting:.0f}% if not.",
     )
     names = ("Already under\nconstruction", "Construction\nnot started")
-    for name, share, color in zip(names, shares, (BLUE, ORANGE), strict=True):
+    colors = (BLUE, ORANGE)
+    for name, due, share, color in zip(names, stages, shares, colors, strict=True):
         ax.plot(share.index, share, color=color, linewidth=3.5)
         ax.plot([0, HORIZON], share[[0, HORIZON]], "o", color=color, markersize=9)
         ax.annotate(
@@ -97,10 +98,19 @@ def draw_curves(groups: dict[str, pd.DataFrame]) -> Figure:
             fontsize=20,
             fontweight="bold",
         )
-        ax.annotate(name, end, (64, 0), textcoords="offset points", va="center")
+        running = what_happened(due)["Running within a year of the planned date"]
+        label = f"{name}\n{running} of {len(due)} turbines"
+        ax.annotate(
+            label,
+            end,
+            (64, 0),
+            textcoords="offset points",
+            va="center",
+            bbox={"facecolor": "white", "edgecolor": "none", "pad": 3},
+        )
     ax.set(
         ylabel="Turbines running (%)",
-        xlim=(-1.2, HORIZON + 3.6),
+        xlim=(-1.2, HORIZON + 4),
         ylim=(0, 100),
         yticks=(0, 50, 100),
     )
@@ -110,10 +120,9 @@ def draw_curves(groups: dict[str, pd.DataFrame]) -> Figure:
     ax.grid(visible=False, axis="x")
     ax.spines["left"].set_visible(False)
     ax.tick_params(length=0)
-    sizes = " and ".join(str(len(due)) for due in stages)
     ax.set_xlabel(
-        f"{sizes} U.S. gas turbines, by stage when first listed. Canceled projects "
-        "count as not running. Source: EIA-860M.",
+        f"{sum(map(len, stages))} planned U.S. gas turbines, by stage when first listed. "
+        "Canceled projects count as not running. Source: EIA-860M.",
         fontsize=9,
         labelpad=10,
     )
