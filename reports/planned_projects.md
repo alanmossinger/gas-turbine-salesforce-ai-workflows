@@ -4,7 +4,10 @@ Source: EIA-860M, the monthly U.S. generator list, 2020-12 to 2026-11 (72 files)
 
 ## Answer
 
-**17% of planned gas turbines were running by the first planned month, and 62% a year after it.** With 95% confidence the shares are between 7% and 27%, and between 49% and 73%.
+**Most planned gas turbines miss their first date, and the construction stage shows which ones are likely to be built.**
+
+- **On the planned date:** 17% of all 214 turbines were running, or about 1 in 6.
+- **A year later:** 62% were running. For those already under construction it was 89%; for those not started, 44%.
 
 ![Share of turbines running after the first planned date, by construction stage](figures/stage1_planned_start_dates.png)
 
@@ -56,7 +59,7 @@ One plant, Project Matador Gas Plant (PMG), has 118 of the 391 turbines. So coun
 
 - EIA does not say why a date moved. Permits, money, parts and grid connections all look the same here. This is the owner's plan, not a manufacturer's delivery or installation schedule.
 - For turbines already on the first list, the first date is the plan in December 2020. It may have moved before.
-- Turbines at one plant move together. The ranges above allow for that.
+- The results come from 89 plants, and turbines at one plant often move together, so the shares are not exact. The likely range (95% confidence) is 7% to 27% on the planned date, and 49% to 73% a year later, for all turbines together.
 - 43 of the 219 turbines that started after 2020-12 were never on a planned list. Nothing is known about their plans.
 - Two turbines changed plant number before they started. They were linked by hand; see `MOVED_GENERATORS` in `config.py`.
 - Only generators at sites of 1 MW or more are listed. Steam turbines of combined cycle plants are left out.

@@ -202,10 +202,18 @@ def write_report(
         "## Answer",
         "",
         (
-            f"**{share[0]:.0%} of planned gas turbines were running by the first planned "
-            f"month, and {share[HORIZON]:.0%} a year after it.** With 95% confidence the "
-            f"shares are between {ranges[0][0]:.0%} and {ranges[0][1]:.0%}, and between "
-            f"{ranges[HORIZON][0]:.0%} and {ranges[HORIZON][1]:.0%}."
+            "**Most planned gas turbines miss their first date, and the construction stage "
+            "shows which ones are likely to be built.**"
+        ),
+        "",
+        (
+            f"- **On the planned date:** {share[0]:.0%} of all {len(due)} turbines were "
+            f"running, or about 1 in {1 / share[0]:.0f}."
+        ),
+        (
+            f"- **A year later:** {share[HORIZON]:.0%} were running. For those already under "
+            f"construction it was {share_started(building)[HORIZON]:.0%}; for those not "
+            f"started, {share_started(waiting)[HORIZON]:.0%}."
         ),
         "",
         (
@@ -291,7 +299,13 @@ def write_report(
             "- For turbines already on the first list, the first date is the plan in "
             f"{pd.Period(FIRST_MONTH):%B %Y}. It may have moved before."
         ),
-        "- Turbines at one plant move together. The ranges above allow for that.",
+        (
+            f"- The results come from {due['plant_id'].nunique()} plants, and turbines at one "
+            "plant often move together, so the shares are not exact. The likely range (95% "
+            f"confidence) is {ranges[0][0]:.0%} to {ranges[0][1]:.0%} on the planned date, "
+            f"and {ranges[HORIZON][0]:.0%} to {ranges[HORIZON][1]:.0%} a year later, for all "
+            "turbines together."
+        ),
         (
             f"- {unseen} of the {started} turbines that started after {FIRST_MONTH} were "
             "never on a planned list. Nothing is known about their plans."
