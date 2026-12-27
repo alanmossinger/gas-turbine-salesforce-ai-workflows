@@ -332,3 +332,24 @@ The failures that stay silent. First, one row per asset, or totals double. Secon
 kept as text, because generator 001 stored as the number 1 no longer matches anything.
 Third, the link type, checked against cases where I already know the answer. None of
 these mistakes stops the program; each gives a table that looks right and is wrong.
+
+### How a record moves when the CRM is the master
+
+An example of the work in a company where customers and turbines are created and corrected
+only in the CRM, such as Salesforce:
+
+| Step | What happens |
+|---|---|
+| Request | Someone needs a new turbine record. They search the CRM first. |
+| Create | They enter it with the customer, site, serial number and model. Missing fields block the save. |
+| Approve | A data owner checks it before other systems can use it. |
+| Send | The integration passes the record, with its enterprise ID, to the ERP and the other systems. |
+| Lock | Those fields are read-only in the other systems wherever possible. |
+| Check | A regular comparison finds records that differ or exist only outside the CRM. |
+
+The hardest part is the start: existing records must be matched to the CRM once, and the
+duplicates merged. Exact matches can be automatic. Uncertain ones go to a data owner,
+because a wrong merge costs more than a duplicate.
+
+This describes a target, not what this project runs today. Here, only a simulated ERP is
+connected to a free Salesforce practice org.
