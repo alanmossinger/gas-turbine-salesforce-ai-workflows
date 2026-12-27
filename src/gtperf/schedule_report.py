@@ -88,6 +88,15 @@ def draw_curves(groups: dict[str, pd.DataFrame]) -> Figure:
             fontsize=14,
             fontweight="bold",
         )
+        on_time = int((due["started"] <= due["first_plan"]).sum())
+        ax.annotate(
+            f"{on_time} of {len(due)}",
+            (0, share[0]),
+            (-10, -9),
+            textcoords="offset points",
+            ha="right",
+            va="top",
+        )
         end = (HORIZON, share[HORIZON])
         ax.annotate(
             f"{share[HORIZON]:.0f}%",
@@ -110,7 +119,7 @@ def draw_curves(groups: dict[str, pd.DataFrame]) -> Figure:
         )
     ax.set(
         ylabel="Turbines running (%)",
-        xlim=(-1.2, HORIZON + 4),
+        xlim=(-1.6, HORIZON + 4),
         ylim=(0, 100),
         yticks=(0, 50, 100),
     )
