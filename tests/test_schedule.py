@@ -12,7 +12,12 @@ from gtperf.schedule import (
     to_number,
     to_text,
 )
-from gtperf.schedule_report import never_listed, split_by_stage, what_happened
+from gtperf.schedule_report import (
+    never_listed,
+    split_by_stage,
+    start_counts,
+    what_happened,
+)
 
 JAN = 2021 * 12  # January 2021
 MONTHS = ["2020-12", "2021-01", "2021-02"]
@@ -115,6 +120,15 @@ def test_each_turbine_is_counted_in_one_outcome():
     assert list(what_happened(turbines).values()) == [2, 0, 1, 1, 1]
     turbines.loc["A", "started"] = JAN + 13  # one month more than a year late
     assert list(what_happened(turbines).values()) == [1, 1, 1, 1, 1]
+
+
+def test_on_time_late_and_not_running_add_up():
+    turbines = follow()  # A is one month late, 7GT1 is early, three did not start
+    assert list(start_counts(turbines).values()) == [1, 1, 3]
+    turbines.loc["A", "started"] = (
+        JAN + 13
+    )  # more than a year late: not running by then
+    assert list(start_counts(turbines).values()) == [1, 0, 4]
 
 
 @pytest.mark.parametrize("month", ["2020-12", "2021-01", "2026-11"])
