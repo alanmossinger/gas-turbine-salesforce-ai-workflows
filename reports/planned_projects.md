@@ -6,7 +6,7 @@ Source: EIA-860M, the monthly U.S. generator list, 2020-12 to 2026-11 (72 files)
 
 **17% of planned gas turbines were running by the first planned month, and 62% a year after it.** With 95% confidence the shares are between 7% and 27%, and between 49% and 73%.
 
-![Share of turbines running after the first planned date](figures/stage1_planned_start_dates.png)
+![Share of turbines running after the first planned date, by construction stage](figures/stage1_planned_start_dates.png)
 
 | Turbines | Number | Plants | On the first date | 3 months later | 6 months later | 12 months later |
 |---|---|---|---|---|---|---|

@@ -62,34 +62,60 @@ def backlog(planned: pd.DataFrame) -> pd.DataFrame:
 
 
 def draw_curves(groups: dict[str, pd.DataFrame]) -> Figure:
-    """Share running, month by month after the first planned date, by stage."""
+    """Share running after the first planned date, by stage, with the conclusion on top."""
+    stages = [groups["Under construction when first listed"]]
+    stages.append(groups["Construction not started"])
+    shares = [share_started(due) * 100 for due in stages]
+    built, waiting = (share[HORIZON] for share in shares)
     fig, ax = new_figure(
-        "Few planned gas turbines start on the first date",
-        "Share running by each month after the first planned date, U.S. turbines "
-        "due by November 2025",
+        f"Turbines already under construction are {built / waiting:.0f}x as likely "
+        "to be running a year later",
+        f"Most miss the first planned date. A year later, {built:.0f}% are running if "
+        f"construction had started, {waiting:.0f}% if not.",
     )
-    stages = list(groups.items())[1:]
-    for (name, due), color in zip(stages, (BLUE, ORANGE), strict=True):
-        share = share_started(due) * 100
-        ax.plot(share.index, share, color=color, linewidth=2, marker="o", markersize=6)
-        label = f"{name}\n({len(due)} turbines, {due['plant_id'].nunique()} plants)"
+    names = ("Already under\nconstruction", "Construction\nnot started")
+    for name, share, color in zip(names, shares, (BLUE, ORANGE), strict=True):
+        ax.plot(share.index, share, color=color, linewidth=3.5)
+        ax.plot([0, HORIZON], share[[0, HORIZON]], "o", color=color, markersize=9)
         ax.annotate(
-            label, (7, share[7]), (0, -14), textcoords="offset points", va="top"
+            f"{share[0]:.0f}%",
+            (0, share[0]),
+            (-10, 0),
+            textcoords="offset points",
+            ha="right",
+            va="center",
+            fontsize=14,
+            fontweight="bold",
         )
-        for month in (0, HORIZON):
-            ax.annotate(
-                f"{share[month]:.0f}%",
-                (month, share[month]),
-                (0, 9),
-                textcoords="offset points",
-                ha="center",
-                fontweight="bold",
-            )
+        end = (HORIZON, share[HORIZON])
+        ax.annotate(
+            f"{share[HORIZON]:.0f}%",
+            end,
+            (12, 0),
+            textcoords="offset points",
+            va="center",
+            fontsize=20,
+            fontweight="bold",
+        )
+        ax.annotate(name, end, (64, 0), textcoords="offset points", va="center")
     ax.set(
-        xlabel="Months after the first planned date",
         ylabel="Turbines running (%)",
+        xlim=(-1.2, HORIZON + 3.6),
         ylim=(0, 100),
-        xticks=range(0, HORIZON + 1, 3),
+        yticks=(0, 50, 100),
+    )
+    ax.set_xticks(
+        [0, 6, HORIZON], ["First planned\ndate", "6 months\nlater", "1 year\nlater"]
+    )
+    ax.grid(visible=False, axis="x")
+    ax.spines["left"].set_visible(False)
+    ax.tick_params(length=0)
+    sizes = " and ".join(str(len(due)) for due in stages)
+    ax.set_xlabel(
+        f"{sizes} U.S. gas turbines, by stage when first listed. Canceled projects "
+        "count as not running. Source: EIA-860M.",
+        fontsize=9,
+        labelpad=10,
     )
     return fig
 
@@ -150,7 +176,7 @@ def write_report(
         ),
         "",
         (
-            "![Share of turbines running after the first planned date]"
+            "![Share of turbines running after the first planned date, by construction stage]"
             "(figures/stage1_planned_start_dates.png)"
         ),
         "",
