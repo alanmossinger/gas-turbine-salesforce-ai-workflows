@@ -83,7 +83,7 @@ def draw_starts(groups: dict[str, pd.DataFrame]) -> Figure:
     total = sum(len(due) for due in rows.values())
     fig, ax = new_figure(
         "Few turbines start on time—even after construction begins",
-        f"Share entering operation by each milestone | {total} planned U.S. gas turbines",
+        f"Share running by each milestone | {total} planned U.S. gas turbines",
         size=(9, 5.2),
     )
     fig.set_layout_engine(None)
@@ -115,19 +115,25 @@ def draw_starts(groups: dict[str, pd.DataFrame]) -> Figure:
             if k == 0:
                 label += f" ({count}/{size})"
             elif k == HORIZON:
-                label += f" operating\n({count}/{size})"
+                label += f" running\n{count} of {size} turbines"
             above = marker == "o"
-            offset = (-9, 0) if k == 0 else (0, 8 if above else -8)
+            offset, ha = (0, 8 if above else -8), "center"
+            va = "bottom" if above else "top"
+            if k == 0:
+                offset, ha, va = (-9, 0), "right", "center"
+            elif k == HORIZON:  # right of the line end, clear of line and grid labels
+                offset, ha, va = (11, 0), "left", "center"
             ax.annotate(
                 label,
                 (k, share[k]),
                 offset,
                 textcoords="offset points",
-                ha="right" if k == 0 else "center",
-                va="center" if k == 0 else ("bottom" if above else "top"),
+                ha=ha,
+                va=va,
                 color="#191919",
                 fontsize=11 if k in (0, HORIZON) else 10,
                 fontweight="bold" if k in (0, HORIZON) else "normal",
+                bbox={"facecolor": "white", "edgecolor": "none", "pad": 1},
             )
     fig.legend(
         loc="upper left",
@@ -140,8 +146,8 @@ def draw_starts(groups: dict[str, pd.DataFrame]) -> Figure:
         borderaxespad=0,
     )
     ax.set(
-        ylabel="Share entering operation (%)",
-        xlim=(-3.0, HORIZON + 1.4),
+        ylabel="Turbines running (%)",
+        xlim=(-3.0, HORIZON + 3.45),
         ylim=(0, 105),
         yticks=(0, 25, 50, 75, 100),
     )
@@ -163,7 +169,7 @@ def draw_starts(groups: dict[str, pd.DataFrame]) -> Figure:
     fig.text(
         0.02,
         0.035,
-        "At least 12 months of follow-up; canceled or postponed units count as not started.",
+        "At least 12 months of follow-up; canceled or postponed units count as not running.",
         fontsize=9,
         color="#666666",
     )
